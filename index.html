@@ -131,7 +131,7 @@ details.fold>.card,details.fold>div{padding-top:0}
     <div><span class="k" id="clock">--:--</span><h1 id="mName">Çınaraltı Mahallesi</h1></div>
     <div class="row" style="gap:6px">
       <div class="chip"><span class="k">Kasan</span><b id="cash">₺0</b></div>
-      <div class="chip"><span class="k">Nüfus</span><b id="pop">6/20</b></div>
+      <div class="chip" onclick="go('proje')" style="cursor:pointer"><span class="k">Nüfus</span><b id="pop">6/20</b></div>
     </div>
   </div>
 </header>
@@ -171,8 +171,10 @@ details.fold>.card,details.fold>div{padding-top:0}
   </section>
   <!-- PROJELER -->
   <section class="view" id="v-proje">
-    <h1>Mahalle projeleri</h1>
-    <small>Her satışın %15'i mahalle kasasına gidiyor. Kasa dolunca proje yapılıyor; bazılarında karar oylamayla veriliyor.</small>
+    <h1>Şehir durumu</h1>
+    <div class="card" id="cityCard"></div>
+    <div class="sec">Projeler</div>
+    <small>Her satışın %15'i mahalle kasasına gidiyor. Kasa dolunca proje yapılıyor, mahalle daha cazip olur, yeni aileler gelir.</small>
     <div id="projList" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="sec">Yakında</div>
     <div class="card"><b>🏆 Mahalle yarışı</b><small>Çınaraltı ile Lale Mahallesi karşı karşıya: bir haftada en çok büyüyen mahalle ödül kazanır.</small></div>
@@ -207,7 +209,7 @@ details.fold>.card,details.fold>div{padding-top:0}
 <nav><div class="in">
   <button data-v="mahalle" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Mahalle</button>
   <button data-v="dukkan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/></svg>Dükkânım<span class="dot" id="dotShop" hidden></span></button>
-  <button data-v="proje"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Projeler<span class="dot" id="dotVote" hidden></span></button>
+  <button data-v="proje"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Şehir<span class="dot" id="dotVote" hidden></span></button>
   <button data-v="komsu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5c2.5 0 5 1.5 5 4.5"/></svg>Evler<span class="dot" id="dotHome" hidden></span></button>
 </div></nav>
 
@@ -272,7 +274,7 @@ const TAX=.15;
 const PROJECTS=[
  {id:'lamba',ad:'Sokak lambaları',bedel:1000,etki:'Akşam 19–23 arası müşteri gelmeye devam eder.',pop:1},
  {id:'yol',ad:'Yol genişletme',bedel:1500,vote:[{id:'kaldirim',ad:'Kaldırım',etki:'Yaya artar: tüm satışlar +%15'},{id:'bisiklet',ad:'Bisiklet yolu',etki:'Gençler gelir: su ve çikolata talebi 2 katı'}],pop:2},
- {id:'park',ad:'Mahalle parkı',bedel:2500,etki:'Aileler taşınır: nüfus +3.',pop:3},
+ {id:'park',ad:'Mahalle parkı',bedel:2500,etki:'Çocuklu aileler için mahalle çok daha cazip olur.',pop:3},
  {id:'durak',ad:'Otobüs durağı',bedel:4000,vote:[{id:'durak_on',ad:'Bakkalın önüne',etki:'Senin müşterin +%25'},{id:'durak_kose',ad:'Köşeye',etki:'Herkesin müşterisi +%10'}],pop:2}
 ];
 const NEIGHBORS=[{id:'ahmet',ad:"Ahmet'in Berberi",tur:'Berber',kisi:'Ahmet (kuzen)',renk:'#2F7D78',gelir:0.9},{id:'zeynep',ad:'Çiçekçi Zeynep',tur:'Çiçekçi',kisi:'Zeynep',renk:'#C2548E',gelir:0.6}];
@@ -301,12 +303,50 @@ const occ=k=>!!(S.units[k]&&S.units[k].occ);
 const ownMe=k=>S.units[k]&&S.units[k].own==='me';
 const recount=()=>{ S.pop=S.units.filter(u=>u.occ).length; };
 const unitName=k=>'ABCD'[k/5|0]+' Blok '+(k%5+1);
-function resName(k){ if(k===0) return 'Sen'; if(ownMe(k)){ const f=S.flats[k]; return f&&f.ten?f.ten+' (kiracın)':'Boş · senin'; } return RESIDENTS[k]; }
+function resName(k){ if(k===0) return 'Sen'; if(ownMe(k)){ const f=S.flats[k]; return f&&f.ten?f.ten+' (kiracın)':'Boş · senin'; } return (S.units[k]&&S.units[k].nm)||RESIDENTS[k]; }
 function unitColor(k){ return k===0?'#D2553A':k===1?'#2F7D78':k===4?'#C2548E':ownMe(k)?'#E0A33A':null; }
 const fairRent=()=>50+10*Object.keys(S.done).length;
 const flatPrice=()=>1200+80*S.pop;
 function addFamilies(n){ for(let k=0;k<20&&n>0;k++){ const u=S.units[k]; if(!u.occ&&!u.own){ u.occ=true; u.own='npc'; n--; } } recount(); }
+/* ---- SimCity tarzı nüfus ---- */
+const FAMS=['Aydın Ailesi','Koç Ailesi','Polat Ailesi','Kurt Ailesi','Arslan Ailesi','Doğan Ailesi','Yıldız Ailesi','Çelik Ailesi','Erdem Ailesi','Kaplan Ailesi','Güneş Ailesi','Tekin Ailesi','Uçar Ailesi','Sarı Ailesi','Bulut Ailesi','Öğrenci Kerem','Emekli Nesrin Hanım','Genç çift Ayşe ile Onur','Doktor Selim Bey','Öğretmen Melek Hanım'];
+const NEEDS=['bakkal','kafe','eczane','berber','cicekci','firin'], NEED_AD={bakkal:'bakkal',kafe:'kafe',eczane:'eczane',berber:'berber',cicekci:'çiçekçi',firin:'fırın'};
+function cityStats(){
+  const types=new Set(['berber','cicekci']); S.shops.forEach(x=>types.add(x.type)); if(NET.on) Object.values(NET.players).forEach(p=>p.type&&types.add(p.type));
+  const allSh=S.shops.flatMap(x=>x.shelves), stocked=allSh.filter(x=>x.p&&x.stok>0);
+  const variety=NEEDS.filter(n=>types.has(n)).length/NEEDS.length, stock=allSh.length?stocked.length/allSh.length:0;
+  const hizmet=Math.round(100*(.6*variety+.4*stock));
+  const ratios=stocked.map(x=>x.fiyat/PMAP[x.p].piyasa), avgR=ratios.length?ratios.reduce((a,b)=>a+b,0)/ratios.length:1;
+  const fiyat=Math.round(clampN((1.3-avgR)/.3,0,1)*100);
+  const konfor=30+(S.done.lamba?15:0)+(S.done.yol?15:0)+(S.done.park?25:0)+(S.done.durak?15:0);
+  const T=Object.values(S.flats).filter(f=>f.ten), fr=fairRent(), kr=T.length?T.reduce((a,f)=>a+f.kira,0)/T.length/fr:1;
+  const kira=T.length?Math.round(clampN((1.3-kr)/.3,0,1)*100):80;
+  const occR=S.pop/20, kalab=Math.round(occR<.8?100:clampN(100-(occR-.8)*250,40,100));
+  const wx=weatherNow()==='acik'?0:-4;
+  const c=Math.round(clampN(.3*hizmet+.25*fiyat+.25*konfor+.1*kira+.1*kalab+wx,0,100));
+  const missing=NEEDS.filter(n=>!types.has(n)).map(n=>NEED_AD[n]);
+  const voice=[];
+  if(missing.length) voice.push(['😕',`Mahallede ${missing.slice(0,2).join(' ve ')} yok`]);
+  if(stock<.6) voice.push(['😕','Dükkânlarda raflar boş kalıyor']);
+  if(fiyat<50) voice.push(['😠','Fiyatlar çok pahalı']); else if(fiyat>=90&&stocked.length) voice.push(['😊','Fiyatlar uygun, memnunuz']);
+  if(!S.done.lamba) voice.push(['😕','Akşamları sokak karanlık']); if(!S.done.park) voice.push(['🙂','Çocuklar oynayacak bir park istiyor']); else voice.push(['😊','Park harika, çocuklar bayılıyor']);
+  if(S.done.lamba&&S.done.yol&&!S.done.durak) voice.push(['🙂','Bir otobüs durağı iyi olurdu']);
+  if(kira<50) voice.push(['😠','Kiralar çok yüksek']);
+  if(occR>=.95) voice.push(['😕','Mahalle doldu, yeni ev yok']);
+  return {c,f:[['🛒','Hizmet',hizmet],['🏷️','Fiyatlar',fiyat],['🌳','Konfor',konfor],['🏠','Kiralar',kira],['👥','Kalabalık',kalab]],voice,free:S.units.filter(u=>!u.occ&&!u.own).length};
+}
+function cityMinute(live){
+  if((S.min||0)%10) return; const st=cityStats(), c=st.c;
+  const inP=Math.max(0,(c-50)/50)*.8/6, outP=Math.max(0,(45-c)/45)*.4/6;
+  if(st.free&&Math.random()<inP){ const k=S.units.findIndex(u=>!u.occ&&!u.own); if(k<0) return; const used=S.units.map(u=>u.nm); const pool=FAMS.filter(n=>!used.includes(n)); const nm=pool[Math.floor(Math.random()*pool.length)]||'Yeni aile';
+    S.units[k].occ=true; S.units[k].own='npc'; S.units[k].nm=nm; recount();
+    const best=st.f.slice().sort((a,b)=>b[2]-a[2])[0]; const why={Hizmet:'dükkânlar iyiymiş',Fiyatlar:'fiyatlar uygunmuş',Konfor:S.done.park?'parkı çok beğenmiş':'sokaklar güzelmiş',Kiralar:'kiralar makulmüş',Kalabalık:'sakin bir mahalleymiş'}[best[1]];
+    addLog(`🚚 ${nm} taşındı (${why}). Nüfus ${S.pop}.`); if(live){ toast(nm+' taşındı!'); if(typeof M3!=='undefined') M3.trucks=(M3.trucks||[]).concat([{k,t0:performance.now()}]); } }
+  else if(Math.random()<outP){ const L=[]; S.units.forEach((u,k)=>{ if(u.occ&&u.own==='npc'&&k>5) L.push(k); }); if(!L.length) return; const k=L[Math.floor(Math.random()*L.length)], nm=resName(k);
+    const worst=st.voice.find(v=>v[0]!=='😊'&&v[0]!=='🙂'); S.units[k].occ=false; S.units[k].own=null; S.units[k].nm=null; recount(); addLog(`📦 ${nm} taşındı gitti${worst?' ("'+worst[1].toLocaleLowerCase('tr')+'")':''}. Nüfus ${S.pop}.`); if(live) toast(nm+' mahalleden ayrıldı'); }
+}
 function flatMinute(live){
+  cityMinute(live);
   S.min=(S.min||0)+1; if(!S.mkt||S.min>=S.mkt.until) newMarket(live);
   for(const [k,f] of Object.entries(S.flats)){
     if(f.ten){ S.rentBox=(S.rentBox||0)+f.kira/1440;
@@ -379,7 +419,7 @@ function checkProjects(){
 }
 function completeProject(P,choiceId){
   S.kasa-=P.bedel; S.done[P.id]=true; if(choiceId) S.choice[P.id]=choiceId;
-  addFamilies(P.pop); S.projIdx++;
+  S.projIdx++;
   if(typeof M3!=='undefined'&&M3.on){ const sp=P.id==='durak'?[choiceId==='durak_kose'?345:75,262]:PSPOT[P.id]; M3.cele={x:sp[0],z:sp[1],t0:performance.now()}; fly(sp[0],sp[1],430); }
   const ch=choiceId?(' · '+P.vote.find(v=>v.id===choiceId).ad):'';
   addLog(`${P.ad}${ch} tamamlandı! Nüfus ${S.pop}.`);
@@ -710,6 +750,11 @@ function dyn3D(t){
     for(const [wx,wz] of (M3.site.work||[])) { const x=wx+Math.sin(t*.9+wx)*10; addBox(D,x-2.4,wz-1.8,x+2.4,wz+1.8,0,10,'#F08A4B'); addBox(D,x-1.9,wz-1.9,x+1.9,wz+1.9,10,13.5,'#F1C9A5'); addBox(D,x-2.4,wz-2.4,x+2.4,wz+2.4,13.5,15,'#F4C04E'); } }
   if(M3.cele){ const tt=(performance.now()-M3.cele.t0)/1000; if(tt>3.2) M3.cele=null; else for(let i=0;i<40;i++){ const a=i*2.4, sp=10+(i%7)*4, y=Math.max(0,16+(55+(i%5)*6)*tt-30*tt*tt), x=M3.cele.x+Math.cos(a)*sp*tt*1.4, z=M3.cele.z+Math.sin(a)*sp*tt*1.4;
       addBox(D,x-1.4,z-1.4,x+1.4,z+1.4,y,y+2.4,['#D2553A','#E0A33A','#2F7D78','#C2548E','#3C7DBF'][i%5]); } }
+  if(M3.trucks&&M3.trucks.length){ const now=performance.now(); M3.trucks=M3.trucks.filter(tr=>now-tr.t0<9000);
+    for(const tr of M3.trucks){ const top=tr.k<10, bx=(tr.k%10)<5?101:289, z=top?292:316, k=(now-tr.t0)/2500, x=k<1?-60+(bx+60)*(1-(1-k)*(1-k)):bx;
+      addBox(D,x-16,z-7,x+10,z+7,1,16,'#F4F1EA'); addBox(D,x+10,z-6.5,x+20,z+6.5,1,11,'#D2553A'); addBox(D,x+12,z-6,x+19,z+6,11,12,'#A9CBD8');
+      for(const [wx,wz] of [[-12,-7.5],[6,-7.5],[-12,6],[6,6],[14,-7.5],[14,6]]) addBox(D,x+wx,z+wz,x+wx+3.5,z+wz+1.5,0,3.5,'#2A2A2A');
+      if(k>=1){ const sz=top?z-12:z+12; for(let i=0;i<3;i++) addBox(D,x-12+i*7,sz-3,x-7+i*7,sz+3,0,5,'#C9A67A'); } } }
   const person=(x,z,c)=>{ if(rain) addBox(D,x-5,z-5,x+5,z+5,15,16,c==='#E0A33A'?'#3C7DBF':c); addBox(D,x-1.2,z-1,x-.2,z+1,0,4,'#3A3F4A'); addBox(D,x+.2,z-1,x+1.2,z+1,0,4,'#3A3F4A'); addBox(D,x-2.4,z-1.8,x+2.4,z+1.8,4,10,c); addBox(D,x-1.9,z-1.9,x+1.9,z+1.9,10,14,'#F1C9A5'); };
   if(!quiet) [[22,267,'#E0A33A',0],[26,339,'#5A6FB0',150],[30,339,'#8D5AB0',300],[18,267,'#2F7D78',220],[15,339,'#D2553A',60]].forEach(([sp,z,c,o],i)=>{ let x=((t*sp+o)%460)-35; if(i%2) x=390-x; person(x,z,c); });
   const car=(x,z,c,dir)=>{ if(M3.night) M3.dl.push([x-dir*16,5,z]); for(const [wx,wz] of [[-10,-7],[8,-7],[-10,6],[8,6]]) addBox(D,x+wx,z+wz,x+wx+3,z+wz+1.5,0,3.5,'#2A2A2A');
@@ -932,13 +977,18 @@ function render(){
   $('shelves').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>openShelf(+b.dataset.sh));
   const ns=$('shelves').querySelector('[data-newshelf]'); if(ns) ns.onclick=()=>{ if(S.cash<nextShelfCost){ toast('Yeterli paran yok: '+tl(nextShelfCost)); return; } S.cash-=nextShelfCost; S.shelves.push({p:null,stok:0,fiyat:0}); addLog('Dükkânına yeni bir raf ekledin.'); save(); render(); };
   $('tip').textContent=S.shelves.some(s=>!s.p)?'İpucu: Çeşit arttıkça müşteri aradığını bulur, satış artar.':'İpucu: Fiyatı piyasanın biraz altında tutarsan neredeyse herkes alır.';
+  { const st=cityStats(), col=st.c>=60?'#2F7D78':st.c>=40?'#E0A33A':'#D2553A', trend=st.c>=45?(st.free?'Yeni aileler taşınmak istiyor 🚚':'Talep yüksek ama boş ev yok'):st.c<40?'Aileler taşınmayı düşünüyor 📦':'Nüfus durgun';
+    $('cityCard').innerHTML=`<div class="row"><div><span class="k">Mahalle cazibesi</span><div style="font-size:30px;font-weight:900;color:${col};line-height:1.1">%${st.c}</div></div><div style="text-align:right"><b style="font-size:20px">${S.pop}/20</b><br><small>nüfus</small></div></div>
+      <small style="font-weight:800;color:${col}">${trend}</small>
+      ${st.f.map(([e,n,v])=>`<div><div class="pr"><span>${e} ${n}</span><span>%${v}</span></div><div class="bar" style="margin-top:3px"><i style="width:${v}%;background:${v>=60?'#2F7D78':v>=40?'#E0A33A':'#D2553A'}"></i></div></div>`).join('')}
+      <b style="font-size:13px;margin-top:4px">Halkın sesi</b>${st.voice.slice(0,4).map(([e,t])=>`<small>${e} "${t}"</small>`).join('')}`; }
   // projeler
   $('projList').innerHTML=PROJECTS.map((P,i)=>{
     const st=S.done[P.id]?'done':i===S.projIdx?'cur':'wait';
     const ch=S.choice[P.id]?P.vote.find(v=>v.id===S.choice[P.id]).ad:null;
     return `<div class="card" style="${st==='wait'?'opacity:.6':''}">
       <div class="row"><b style="font-size:14.5px">${P.ad}</b><span class="tag">${st==='done'?'Tamamlandı':st==='cur'?(S.vote&&S.vote.pid===P.id?'Oylamada':'Kasa doluyor'):'Sırada'}</span></div>
-      <small>${P.vote?(ch?'Kazanan: '+ch+' · '+P.vote.find(v=>v.id===S.choice[P.id]).etki:'Oylamayla seçilecek: '+P.vote.map(v=>v.ad).join(' mı, ')+' mı?'):P.etki} · Nüfus +${P.pop}</small>
+      <small>${P.vote?(ch?'Kazanan: '+ch+' · '+P.vote.find(v=>v.id===S.choice[P.id]).etki:'Oylamayla seçilecek: '+P.vote.map(v=>v.ad).join(' mı, ')+' mı?'):P.etki} · Cazibe +${({lamba:15,yol:15,park:25,durak:15})[P.id]}</small>
       ${st==='cur'?`<div class="bar"><i style="width:${Math.min(100,S.kasa/P.bedel*100)}%"></i></div><small>${tl(Math.min(S.kasa,P.bedel))} / ${tl(P.bedel)}</small>`:''}
     </div>`;}).join('');
   { const rb=NET.on?$('roomTop'):$('roomBox'); if(NET.on) $('roomBox').innerHTML=''; else $('roomTop').innerHTML=''; if(rb){ rb.innerHTML=NET.on?`<div class="row" style="background:var(--track);border-radius:12px;padding:10px 12px"><div><small>Mahalle kodu</small><div style="font-size:22px;font-weight:900;letter-spacing:.15em">${NET.code}</div><small>${Object.keys(NET.players).length} oyuncu</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn gold" id="rCopy" style="min-height:40px">Kodu kopyala</button><button class="btn ghost" id="rLeave" style="min-height:40px">Çık</button></div></div>`:(NET.ok?`<button class="btn" id="rOpen">Arkadaşınla oyna</button>`:'');
@@ -1107,9 +1157,8 @@ NET.apply=sh=>{
   if(!sh) return; const old=NET.shared; NET.shared=sh;
   S.kasa=sh.kasa||0;
   const prevIdx=S.projIdx; S.projIdx=sh.projIdx||0; S.done=Object.assign({},sh.done||{}); delete S.done._; S.choice=Object.assign({},sh.choice||{}); delete S.choice._;
-  if(old&&S.projIdx>prevIdx){ for(let i=prevIdx;i<S.projIdx;i++){ const P=PROJECTS[i]; if(!P) continue; addFamilies(P.pop); toast(P.ad+' tamamlandı!');
+  if(old&&S.projIdx>prevIdx){ for(let i=prevIdx;i<S.projIdx;i++){ const P=PROJECTS[i]; if(!P) continue; toast(P.ad+' tamamlandı!');
       if(typeof M3!=='undefined'&&M3.on){ const sp=P.id==='durak'?[S.choice.durak==='durak_kose'?345:75,262]:PSPOT[P.id]; M3.cele={x:sp[0],z:sp[1],t0:performance.now()}; fly(sp[0],sp[1],430); } } }
-  else if(!old){ /* ilk yükleme: aileleri eşitle */ const want=6+PROJECTS.slice(0,S.projIdx).reduce((a,P)=>a+P.pop,0); const npc=S.units.filter((u,k)=>u.occ&&!(u.own==='me'&&k!==3)).length; if(npc<want) addFamilies(want-npc); }
   if(sh.vote){ const v=sh.vote, P=PROJECTS.find(p=>p.id===v.pid), votes=Object.fromEntries(P.vote.map(o=>[o.id,(v.npc&&v.npc[o.id])||0]));
     Object.values(v.voters||{}).forEach(o=>votes[o]=(votes[o]||0)+1); S.vote={pid:v.pid,ends:v.ends-NET.off,votes,mine:(v.voters||{})[NET.uid]||null}; }
   else S.vote=null;

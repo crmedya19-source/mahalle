@@ -201,7 +201,7 @@ details.fold>.card,details.fold>div{padding-top:0}
       <div class="seg" role="group" aria-label="Test hızı" id="speedSeg">
         <button data-sp="1" aria-pressed="true">Normal</button><button data-sp="10" aria-pressed="false">10×</button><button data-sp="60" aria-pressed="false">60×</button>
       </div>
-      <button class="btn gold" id="fillPop">Test: nüfusu 20 yap</button>
+      <button class="btn gold" id="fillPop">Test: evleri doldur</button>
       <button class="btn ghost" id="resetBtn">Baştan başla</button>
     </div></details>
   </section>
@@ -303,14 +303,19 @@ prepUnits(S); prep(S);
 const occ=k=>!!(S.units[k]&&S.units[k].occ);
 const ownMe=k=>S.units[k]&&S.units[k].own==='me';
 const recount=()=>{ S.pop=S.units.filter(u=>u.occ).length; };
-const unitName=k=>'ABCD'[k/5|0]+' Blok '+(k%5+1);
+const BL='ABCDEFGHIJKLMNOPRSTUVYZ';
+function BLK(b){ if(b<4) return [[16,20,1],[204,20,1],[16,462,-1],[204,462,-1]][b].concat([BL[b]]); const i=b-4, pair=i>>1, top=i%2===0, side=pair%2===0?1:-1, col=(pair>>1)+1;
+  const bx=side>0?204+188*col:16-188*col; return [bx,top?20:462,top?1:-1,BL[b]]; }
+const nBlocks=()=>Math.ceil(S.units.length/5)+(S.build?1:0);
+const unitName=k=>BL[k/5|0]+' Blok '+(k%5+1);
 function resName(k){ if(k===0) return 'Sen'; if(ownMe(k)){ const f=S.flats[k]; return f&&f.ten?f.ten+' (kiracın)':'Boş · senin'; } return (S.units[k]&&S.units[k].nm)||RESIDENTS[k]; }
 function unitColor(k){ return k===0?'#D2553A':k===1?'#2F7D78':k===4?'#C2548E':ownMe(k)?'#E0A33A':null; }
 const fairRent=()=>50+10*Object.keys(S.done).length;
 const flatPrice=()=>1200+80*S.pop;
-function addFamilies(n){ for(let k=0;k<20&&n>0;k++){ const u=S.units[k]; if(!u.occ&&!u.own){ u.occ=true; u.own='npc'; n--; } } recount(); }
+function addFamilies(n){ for(let k=0;k<S.units.length&&n>0;k++){ const u=S.units[k]; if(!u.occ&&!u.own){ u.occ=true; u.own='npc'; n--; } } recount(); }
 /* ---- SimCity tarzı nüfus ---- */
 const FAMS=['Aydın Ailesi','Koç Ailesi','Polat Ailesi','Kurt Ailesi','Arslan Ailesi','Doğan Ailesi','Yıldız Ailesi','Çelik Ailesi','Erdem Ailesi','Kaplan Ailesi','Güneş Ailesi','Tekin Ailesi','Uçar Ailesi','Sarı Ailesi','Bulut Ailesi','Öğrenci Kerem','Emekli Nesrin Hanım','Genç çift Ayşe ile Onur','Doktor Selim Bey','Öğretmen Melek Hanım'];
+const SURN=['Akın','Bayram','Cengiz','Duman','Ekinci','Fidan','Gök','Işık','Kara','Kılıç','Oral','Özer','Sevim','Şen','Taş','Toprak','Ünal','Varol','Yalçın','Zengin','Acar','Bilgin','Çınar','Demir','Erol','Güler','Kaya','Önal','Sezer','Tuna'];
 const NEEDS=['bakkal','kafe','eczane','berber','cicekci','firin'], NEED_AD={bakkal:'bakkal',kafe:'kafe',eczane:'eczane',berber:'berber',cicekci:'çiçekçi',firin:'fırın'};
 function cityStats(){
   const types=new Set(['berber','cicekci']); S.shops.forEach(x=>types.add(x.type)); if(NET.on) Object.values(NET.players).forEach(p=>p.type&&types.add(p.type));
@@ -322,7 +327,7 @@ function cityStats(){
   const konfor=30+(S.done.lamba?15:0)+(S.done.yol?15:0)+(S.done.park?25:0)+(S.done.durak?15:0);
   const T=Object.values(S.flats).filter(f=>f.ten), fr=fairRent(), kr=T.length?T.reduce((a,f)=>a+f.kira,0)/T.length/fr:1;
   const kira=T.length?Math.round(clampN((1.3-kr)/.3,0,1)*100):80;
-  const occR=S.pop/20, kalab=Math.round(occR<.8?100:clampN(100-(occR-.8)*250,40,100));
+  const occR=S.pop/S.units.length, kalab=Math.round(occR<.8?100:clampN(100-(occR-.8)*250,40,100));
   const wx=weatherNow()==='acik'?0:-4;
   const c=Math.round(clampN(.3*hizmet+.25*fiyat+.25*konfor+.1*kira+.1*kalab+wx,0,100));
   const missing=NEEDS.filter(n=>!types.has(n)).map(n=>NEED_AD[n]);
@@ -333,13 +338,15 @@ function cityStats(){
   if(!S.done.lamba) voice.push(['😕','Akşamları sokak karanlık']); if(!S.done.park) voice.push(['🙂','Çocuklar oynayacak bir park istiyor']); else voice.push(['😊','Park harika, çocuklar bayılıyor']);
   if(S.done.lamba&&S.done.yol&&!S.done.durak) voice.push(['🙂','Bir otobüs durağı iyi olurdu']);
   if(kira<50) voice.push(['😠','Kiralar çok yüksek']);
-  if(occR>=.95) voice.push(['😕','Mahalle doldu, yeni ev yok']);
+  if(S.build) voice.push(['🙂',`Yeni apartman yapılıyor (${BL[S.build.b]} Blok), sabırsızlıkla bekliyoruz`]); else if(occR>=.95) voice.push(['😕','Mahalle doldu, yeni ev lazım']);
   return {c,f:[['🛒','Hizmet',hizmet],['🏷️','Fiyatlar',fiyat],['🌳','Konfor',konfor],['🏠','Kiralar',kira],['👥','Kalabalık',kalab]],voice,free:S.units.filter(u=>!u.occ&&!u.own).length};
 }
 function cityMinute(live){
+  if(S.build&&(S.min||0)>=S.build.start+S.build.dur){ const b=S.build.b; for(let i=0;i<5;i++) S.units.push({occ:false,own:null}); S.build=null; addLog(`🏢 ${BL[b]} Blok tamamlandı! 5 yeni daire boş, aileler taşınabilir.`); if(live){ toast(BL[b]+' Blok bitti!'); if(typeof M3!=='undefined'){ const [bx,by]=BLK(b); M3.cele={x:bx+85,z:by+59,t0:performance.now()}; } } if(typeof M3!=='undefined') M3.key=''; }
   if((S.min||0)%10) return; const st=cityStats(), c=st.c;
-  const inP=Math.max(0,(c-50)/50)*.8/6, outP=Math.max(0,(45-c)/45)*.4/6;
-  if(st.free&&Math.random()<inP){ const k=S.units.findIndex(u=>!u.occ&&!u.own); if(k<0) return; const used=S.units.map(u=>u.nm); const pool=FAMS.filter(n=>!used.includes(n)); const nm=pool[Math.floor(Math.random()*pool.length)]||'Yeni aile';
+  if(!st.free&&!S.build&&c>=50&&S.units.length<5*BL.length){ const b=S.units.length/5; S.build={b,start:S.min||0,dur:120}; addLog(`🏗️ Evler doldu ama talep yüksek! Yeni apartman inşaatı başladı: ${BL[b]} Blok`); if(live) toast('Yeni apartman yapılıyor: '+BL[b]+' Blok'); if(typeof M3!=='undefined') M3.key=''; }
+  const inP=Math.max(0,(c-50)/50)*1.5/6, outP=Math.max(0,(45-c)/45)*.4/6;
+  if(st.free&&Math.random()<inP){ const k=S.units.findIndex(u=>!u.occ&&!u.own); if(k<0) return; const used=S.units.map(u=>u.nm); const pool=FAMS.concat(SURN.map(x=>x+' Ailesi')).filter(n=>!used.includes(n)); const nm=pool[Math.floor(Math.random()*pool.length)]||('Aile '+(k+1));
     S.units[k].occ=true; S.units[k].own='npc'; S.units[k].nm=nm; recount();
     const best=st.f.slice().sort((a,b)=>b[2]-a[2])[0]; const why={Hizmet:'dükkânlar iyiymiş',Fiyatlar:'fiyatlar uygunmuş',Konfor:S.done.park?'parkı çok beğenmiş':'sokaklar güzelmiş',Kiralar:'kiralar makulmüş',Kalabalık:'sakin bir mahalleymiş'}[best[1]];
     addLog(`🚚 ${nm} taşındı (${why}). Nüfus ${S.pop}.`); if(live){ toast(nm+' taşındı!'); if(typeof M3!=='undefined') M3.trucks=(M3.trucks||[]).concat([{k,t0:performance.now()}]); } }
@@ -445,7 +452,7 @@ function finishVote(){
 function esc(t){ return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 const EMO={cay_b:'☕',simit:'🥯',kahve:'☕',tost:'🥪',limonata:'🍋',pasta:'🍰',agri:'💊',maske:'😷',bant:'🩹',kolonya:'🧴',surup:'🍶',vitamin:'💊',ekmek:'🍞',su:'💧',sut:'🥛',cikolata:'🍫',yumurta:'🥚',cay:'🍵',peynir:'🧀',deterjan:'🧴'};
 const RESIDENTS=['Sen','Ahmet (kuzen)','Hacer Teyze','Emre (kiracın)','Zeynep','Yılmaz Ailesi','Nuri Amca','Elif ile Can','Öğrenci Deniz','Murat Abi','Sevim Hanım','Kaya Ailesi','Berk','Gül Teyze','Okan','Aslı','Demir Ailesi','Kemal Usta','Selin','Rıza Dede'];
-const randRes=()=>{ const L=[]; for(let k=1;k<20;k++) if(occ(k)) L.push(k); return L.length?resName(L[Math.floor(Math.random()*L.length)]).replace(' (kiracın)',''):'Bir komşu'; };
+const randRes=()=>{ const L=[]; for(let k=1;k<S.units.length;k++) if(occ(k)) L.push(k); return L.length?resName(L[Math.floor(Math.random()*L.length)]).replace(' (kiracın)',''):'Bir komşu'; };
 
 function onSale(pid,price,si){
   if(si){ if(Math.random()<.3) addLog(`${randRes()} ${S.shops[si].name} dükkânından ${PMAP[pid].ad.toLocaleLowerCase('tr')} aldı · ${tl(price)}`); bubble(`+${tl(price)} ${EMO[pid]||TYPES[S.shops[si].type].emo}`); return; }
@@ -562,7 +569,7 @@ function renderStreet(){
   $('hero').innerHTML=`<span class="e">${S.shops.map(x=>TYPES[x.type].emo).join('')}</span><span class="t"><b>${S.shops.length>1?S.shops.length+' dükkânın':esc(S.shops[0].name)} · ${open?'Açık':'Kapalı'}</b><small>${alert}${WXI}</small></span><span class="m" id="rowMe">+${tl(net)}</span>`;
   const mk=[night,S.pop,JSON.stringify(S.units.map(u=>u.own==='me'?2:u.occ?1:0)),JSON.stringify(S.done),JSON.stringify(S.choice)].join('|');
   if(S.v3===false){ if(M3.on) stop3D(); if(mk!==lastMapKey||$('map').querySelector('canvas')){ $('map').innerHTML=mapSVG(night); lastMapKey=mk; } }
-  else { start3D(); const CPk=curProj(); const k3=mk+'|'+new Date().getHours()+'|'+Math.floor(new Date().getMinutes()/15)+'|'+weatherNow()+'|'+(CPk&&!S.vote?CPk.id+Math.floor(S.kasa/CPk.bedel*20):'-')+'|'+S.vote?.pid; if(M3.sel&&M3.card&&!M3.card.hidden){ const x=M3.card.querySelector('small'); } if(k3!==M3.key){ build3D(night); M3.key=k3; } }
+  else { start3D(); const CPk=curProj(); const k3=mk+'|'+S.units.length+'|'+(S.build?Math.floor(((S.min||0)-S.build.start)/S.build.dur*20):'-')+'|'+new Date().getHours()+'|'+Math.floor(new Date().getMinutes()/15)+'|'+weatherNow()+'|'+(CPk&&!S.vote?CPk.id+Math.floor(S.kasa/CPk.bedel*20):'-')+'|'+S.vote?.pid; if(M3.sel&&M3.card&&!M3.card.hidden){ const x=M3.card.querySelector('small'); } if(k3!==M3.key){ build3D(night); M3.key=k3; } }
   document.querySelectorAll('[data-wx]').forEach(b=>b.setAttribute('aria-pressed',String((S.wx||'auto')===b.dataset.wx)));
   document.querySelectorAll('[data-v3]').forEach(b=>b.setAttribute('aria-pressed',String((S.v3!==false)===(b.dataset.v3==='1'))));
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -635,7 +642,7 @@ function build3D(night){
   if(WX==='yagmur') for(const [px,pz,r] of [[60,300,9],[250,318,12],[330,288,8],[130,340,7]]) M3.flats.push({pts:Array.from({length:8},(_,k)=>{const a=k/8*6.2832;return [px+Math.cos(a)*r*1.6,0,pz+Math.sin(a)*r*.7];}),col:night?'rgba(120,140,180,.35)':'rgba(170,195,220,.55)'});
   for(const [a,b,c,d] of [[-60,-40,10,150],[380,40,450,240],[-50,380,12,600],[380,400,460,620]]) F3(a,b,c,d,grass2);
   // apartman avluları + dükkân önleri
-  for(const [bx,by] of [[16,20],[204,20],[16,462],[204,462]]) F3(bx-6,by-6,bx+176,by+124,pave);
+  for(let b=0;b<nBlocks();b++){ const [bx,by]=BLK(b); F3(bx-6,by-6,bx+176,by+124,pave); }
   F3(10,250,380,258,pave); F3(10,344,380,352,pave);
   F3(-1500,258,1900,276,p.side); F3(-1500,330,1900,348,p.side); F3(-1500,276,1900,330,p.road);
   F3(-1500,275,1900,277.5,curb); F3(-1500,328.5,1900,331,curb);
@@ -647,9 +654,14 @@ function build3D(night){
   const RC={0:'#D2553A',1:'#2F7D78',4:'#C2548E',3:'#E0A33A'}, FL={A:4,B:3,C:3,D:4};
   const tagLast=(n,t,tc)=>{ for(let i=M3.faces.length-1;i>=M3.faces.length-6&&i>=0;i--){ const F=M3.faces[i]; if(F.n[0]===n[0]&&F.n[1]===n[1]&&F.n[2]===n[2]){ F.text={t,c:tc}; return; } } };
   const flowers=['#E86A9A','#F4C04E','#9B6AD0','#FFFFFF'];
-  const WALL={A:'#F3E3CC',B:'#DCE6EC',C:'#F4D9C6',D:'#DDEBD5'};
-  [[16,20,'A',0,1],[204,20,'B',5,1],[16,462,'C',10,-1],[204,462,'D',15,-1]].forEach(([bx,by,nm,k0,d])=>{
-    const nf=FL[nm], AH=12+nf*12.5+2;
+  const WALLS=['#F3E3CC','#DCE6EC','#F4D9C6','#DDEBD5','#EAD9EE','#F6E7B8','#D8E8F0','#F2D2CC'];
+  if(S.build){ const [bx,by,d,nm]=BLK(S.build.b), pr=clampN(((S.min||0)-S.build.start)/S.build.dur,0,1), H=Math.max(3,pr*52);
+    building(bx+4,by+4,bx+166,by+114,H,'#D9D3C9','#C9C2B6',{id:'apt:'+nm}); M3.spots['apt:'+nm]=[bx+85,by+59];
+    for(let x=bx;x<=bx+170;x+=17) for(const z of [by,by+118]) addBox(M3.faces,x-.6,z-.6,x+.6,z+.6,0,H+8,'#C9A23A',{shadow:false});
+    for(let y=10;y<H+8;y+=12) for(const z of [by,by+118]) addBox(M3.faces,bx,z-.5,bx+170,z+.5,y,y+1,'#C9A23A',{shadow:false});
+    M3.site2=[bx+150,by+(d>0?30:88)]; M3.labels.push({p:[bx+85,H+20,by+59],kind:'small',t:`🏗️ ${nm} Blok · %${Math.round(pr*100)}`}); } else M3.site2=null;
+  Array.from({length:Math.ceil(S.units.length/5)},(_,b)=>{ const [bx,by,d,nm]=BLK(b); return [bx,by,nm,b*5,d]; }).forEach(([bx,by,nm,k0,d])=>{
+    const bi=k0/5, nf=FL[nm]||(3+(bi%3===0?1:0)), AH=12+nf*12.5+2, WALL={[nm]:WALLS[bi%WALLS.length]};
     building(bx,by,bx+170,by+118,AH,WALL[nm],night?'#3A4050':'#CFC8BE',{id:'apt:'+nm}); M3.spots['apt:'+nm]=[bx+85,by+59];
     // çit + çiçekler
     const E2=EDGE();
@@ -730,7 +742,8 @@ function build3D(night){
     addBox(M3.faces,dx,259,dx+30,266,0,3,'#3C7DBF'); addBox(M3.faces,dx,264,dx+2,266,3,14,'#3C7DBF'); addBox(M3.faces,dx+28,264,dx+30,266,3,14,'#3C7DBF'); addBox(M3.faces,dx-2,257,dx+32,268,14,16,'#3C7DBF');
     M3.labels.push({p:[dx+15,20,262],kind:'small',t:'🚏 Durak'}); }
   // ağaçlar
-  for(const [tx,tz,sc] of [[150,263,.7],[240,263,.7],[100,343,.7],[300,343,.7],[-25,60,1.2],[-30,140,1],[415,90,1.2],[420,200,1],[-28,420,1.1],[-22,540,1.2],[418,450,1],[412,560,1.2],[195,60,.9],[195,520,.9]]) tree(tx,tz,sc);
+  const inBlock=(x,z)=>{ for(let b=0;b<nBlocks();b++){ const [bx,by]=BLK(b); if(x>bx-14&&x<bx+184&&z>by-14&&z<by+132) return true; } return false; };
+  for(const [tx,tz,sc] of [[150,263,.7],[240,263,.7],[100,343,.7],[300,343,.7],[-25,60,1.2],[-30,140,1],[415,90,1.2],[420,200,1],[-28,420,1.1],[-22,540,1.2],[418,450,1],[412,560,1.2],[195,60,.9],[195,520,.9]]) if(!inBlock(tx,tz)) tree(tx,tz,sc);
   if(!parkSite) M3.site=null;
   if(CP&&!parkSite){ const cone=(x,z)=>{ addBox(M3.faces,x-2.5,z-2.5,x+2.5,z+2.5,0,1,'#E0703A',{shadow:false}); addBox(M3.faces,x-1.5,z-1.5,x+1.5,z+1.5,1,6,'#F08A4B',{shadow:false}); addBox(M3.faces,x-1,z-1,x+1,z+1,3,4,'#FFFFFF',{shadow:false}); };
     if(CP.id==='lamba'){ for(const lx of [263,336]) for(const lz of [266,340]) { cone(lx-6,lz); cone(lx+6,lz); } M3.site={work:[[300,267],[300,339]]}; M3.spots.site=[300,303]; F3(240,262,360,272,'rgba(224,163,58,.0)',{id:'site'}); F3(240,334,360,344,'rgba(224,163,58,.0)',{id:'site'}); }
@@ -746,13 +759,14 @@ function build3D(night){
 }
 function dyn3D(t){
   const D=[], quiet=M3.night&&!S.done.lamba, rain=M3.wx!=='acik'; M3.dl=[];
+  if(M3.site2){ const [cx,cz]=M3.site2, a=t*.4; addBox(D,cx-2.5,cz-2.5,cx+2.5,cz+2.5,0,90,'#E0A33A'); addOBox(D,cx,cz,a,-16,70,3,90,93.5,'#E0A33A'); const tx=cx+Math.cos(a)*55, tz=cz+Math.sin(a)*55, ly=45+Math.sin(t*.8)*15; addBox(D,tx-.4,tz-.4,tx+.4,tz+.4,ly,90,'#3A3F4A'); addBox(D,tx-5,tz-3,tx+5,tz+3,ly-5,ly,'#9AA0A8'); }
   if(M3.site){ if(M3.site.crane){ const [cx,cz]=M3.site.crane, a=t*.35; addBox(D,cx-2.5,cz-2.5,cx+2.5,cz+2.5,0,78,'#E0A33A'); addBox(D,cx-4,cz-4,cx+4,cz+4,70,78,'#3A3F4A');
       addOBox(D,cx,cz,a,-16,64,3,78,81.5,'#E0A33A'); addOBox(D,cx,cz,a,-16,-8,6,74,78,'#6B6358'); const tx=cx+Math.cos(a)*50, tz=cz+Math.sin(a)*50, ly=40+Math.sin(t*.8)*14; addBox(D,tx-.4,tz-.4,tx+.4,tz+.4,ly,78,'#3A3F4A'); addBox(D,tx-5,tz-3,tx+5,tz+3,ly-5,ly,'#9AA0A8'); }
     for(const [wx,wz] of (M3.site.work||[])) { const x=wx+Math.sin(t*.9+wx)*10; addBox(D,x-2.4,wz-1.8,x+2.4,wz+1.8,0,10,'#F08A4B'); addBox(D,x-1.9,wz-1.9,x+1.9,wz+1.9,10,13.5,'#F1C9A5'); addBox(D,x-2.4,wz-2.4,x+2.4,wz+2.4,13.5,15,'#F4C04E'); } }
   if(M3.cele){ const tt=(performance.now()-M3.cele.t0)/1000; if(tt>3.2) M3.cele=null; else for(let i=0;i<40;i++){ const a=i*2.4, sp=10+(i%7)*4, y=Math.max(0,16+(55+(i%5)*6)*tt-30*tt*tt), x=M3.cele.x+Math.cos(a)*sp*tt*1.4, z=M3.cele.z+Math.sin(a)*sp*tt*1.4;
       addBox(D,x-1.4,z-1.4,x+1.4,z+1.4,y,y+2.4,['#D2553A','#E0A33A','#2F7D78','#C2548E','#3C7DBF'][i%5]); } }
   if(M3.trucks&&M3.trucks.length){ const now=performance.now(); M3.trucks=M3.trucks.filter(tr=>now-tr.t0<9000);
-    for(const tr of M3.trucks){ const top=tr.k<10, bx=(tr.k%10)<5?101:289, z=top?292:316, k=(now-tr.t0)/2500, x=k<1?-60+(bx+60)*(1-(1-k)*(1-k)):bx;
+    for(const tr of M3.trucks){ const BB=BLK(tr.k/5|0), top=BB[2]>0, bx=BB[0]+85, z=top?292:316, k=(now-tr.t0)/2500, x=k<1?-60+(bx+60)*(1-(1-k)*(1-k)):bx;
       addBox(D,x-16,z-7,x+10,z+7,1,16,'#F4F1EA'); addBox(D,x+10,z-6.5,x+20,z+6.5,1,11,'#D2553A'); addBox(D,x+12,z-6,x+19,z+6,11,12,'#A9CBD8');
       for(const [wx,wz] of [[-12,-7.5],[6,-7.5],[-12,6],[6,6],[14,-7.5],[14,6]]) addBox(D,x+wx,z+wz,x+wx+3.5,z+wz+1.5,0,3.5,'#2A2A2A');
       if(k>=1){ const sz=top?z-12:z+12; for(let i=0;i<3;i++) addBox(D,x-12+i*7,sz-3,x-7+i*7,sz+3,0,5,'#C9A67A'); } } }
@@ -834,12 +848,12 @@ function bind3D(cv){
   cv.addEventListener('pointerdown',ev=>{ P.set(ev.pointerId,[ev.clientX,ev.clientY]); moved=0; if(P.size===2){ const [a,b]=[...P.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1]); } });
   cv.addEventListener('pointermove',ev=>{ if(!P.has(ev.pointerId)) return; const o=P.get(ev.pointerId), dx=ev.clientX-o[0], dy=ev.clientY-o[1]; P.set(ev.pointerId,[ev.clientX,ev.clientY]);
     if(P.size===1){ moved+=Math.abs(dx)+Math.abs(dy); M3.yaw-=dx*.008; if(ev.pointerType==='mouse'&&ev.buttons) M3.pitch=clampN(M3.pitch+dy*.005,.5,1.35); }
-    else if(P.size===2){ const [a,b]=[...P.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) M3.dist=clampN(M3.dist*pinch/d,300,1100); pinch=d; moved+=99; } });
+    else if(P.size===2){ const [a,b]=[...P.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) M3.dist=clampN(M3.dist*pinch/d,300,1700); pinch=d; moved+=99; } });
   const end=ev=>{ if(P.has(ev.pointerId)&&P.size===1&&moved<8&&ev.type==='pointerup'){ const rc=cv.getBoundingClientRect(), x=ev.clientX-rc.left, y=ev.clientY-rc.top;
       let hit=null; for(let i=M3.hits.length-1;i>=0;i--){ if(inPoly(x,y,M3.hits[i].q)){ hit=M3.hits[i].id; break; } } if(hit) select3D(hit); else if(M3.sel) close3D(); }
     P.delete(ev.pointerId); if(P.size<2) pinch=0; };
   cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end); cv.addEventListener('pointerleave',end);
-  cv.addEventListener('wheel',ev=>{ ev.preventDefault(); M3.dist=clampN(M3.dist*(1+ev.deltaY*.001),300,1100); },{passive:false});
+  cv.addEventListener('wheel',ev=>{ ev.preventDefault(); M3.dist=clampN(M3.dist*(1+ev.deltaY*.001),300,1700); },{passive:false});
 }
 function inPoly(x,y,q){ let c=false; for(let i=0,j=q.length-1;i<q.length;j=i++){ const [xi,yi]=q[i],[xj,yj]=q[j]; if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
 function size3D(){ const w=M3.cv.parentElement.clientWidth||360, h=Math.round(w*1.28); if(w===M3.W&&h===M3.H) return;
@@ -848,7 +862,7 @@ function start3D(){
   const host=$('map'); if(!host.querySelector('canvas')){
     host.innerHTML='<div class="m3wrap"><canvas aria-label="Mahallenin 3D görünümü"></canvas><span class="m3hint">Kaydır: döndür · Dokun: incele</span><div class="m3card" hidden></div><div class="m3btn"><button data-z="-1" aria-label="Yakınlaş">+</button><button data-z="1" aria-label="Uzaklaş">−</button><button data-z="0" aria-label="Kamerayı sıfırla">⟲</button></div></div>';
     M3.cv=host.querySelector('canvas'); M3.ctx=M3.cv.getContext('2d'); M3.card=host.querySelector('.m3card'); M3.hint=host.querySelector('.m3hint'); M3.W=0; bind3D(M3.cv); M3.key='';
-    host.querySelectorAll('[data-z]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const z=+b.dataset.z; if(!z){ if(M3.card) { M3.card.hidden=true; M3.hint.hidden=false; } M3.sel=null; fly(195,300,DEF_DIST,DEF_YAW,DEF_PITCH); } else M3.dist=clampN(M3.dist*(z>0?1.2:.83),300,1100); });
+    host.querySelectorAll('[data-z]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const z=+b.dataset.z; if(!z){ if(M3.card) { M3.card.hidden=true; M3.hint.hidden=false; } M3.sel=null; fly(195,300,DEF_DIST,DEF_YAW,DEF_PITCH); } else M3.dist=clampN(M3.dist*(z>0?1.2:.83),300,1700); });
   }
   size3D(); if(!M3.on){ M3.on=true; requestAnimationFrame(frame3D); }
 }
@@ -873,7 +887,7 @@ function cardHTML(id){
   if(id==='me'){ const n=S.shops[0].shelves.filter(x=>x.p).length; return `<b>${TYPES[S.shops[0].type].emo} ${esc(S.shops[0].name)}</b><small>Senin dükkânın · ${open?'Açık':'Kapalı'}</small><small>Bugün ${S.till.cust} müşteri, ${S.till.sold} satış · Raflar ${n}/${S.shops[0].shelves.length} dolu</small>${btn('Dükkânıma git','dukkan')}`; }
   if(id==='nb:ahmet') return `<b>✂️ Ahmet'in Berberi</b><small>Kuzenin işletiyor · ${open&&h<20?'Açık':'Kapalı'}</small><small>Gerçek oyunda Ahmet bu dükkânı kendi telefonundan yönetecek.</small>`;
   if(id==='nb:zeynep') return `<b>💐 Çiçekçi Zeynep</b><small>Zeynep işletiyor · ${open&&h<19?'Açık':'Kapalı'}</small><small>Vitrinde bugün güller ve papatyalar var.</small>`;
-  if(id.startsWith('apt:')){ const nm=id.slice(4), k0={A:0,B:5,C:10,D:15}[nm], L=[]; for(let k=k0;k<k0+5;k++) L.push(occ(k)||ownMe(k)?resName(k):'Boş daire');
+  if(id.startsWith('apt:')){ const nm=id.slice(4), k0=BL.indexOf(nm)*5, L=[]; for(let k=k0;k<k0+5;k++) L.push(occ(k)||ownMe(k)?resName(k):'Boş daire');
     return `<b>🏢 ${nm} Blok</b><small>${[0,1,2,3,4].filter(j=>occ(k0+j)).length}/5 daire dolu</small><small>${L.map((x,i)=>`${i+1}. ${esc(x)}`).join(' · ')}</small>${L.includes('Boş daire')?btn('Daire satın al · '+tl(flatPrice()),'komsu'):btn('Dairelerim','komsu')}`; }
   if(id.startsWith('pl:')){ const pl=NET.players[id.slice(3)]; if(!pl) return ''; const T=TYPES[pl.type]||TYPES.bakkal; return `<b>${T.emo} ${esc(pl.shopName||pl.name)}</b><small>${esc(pl.name)} işletiyor · ${T.lv[(pl.lv||1)-1]} · ${NET.online(pl)?'🟢 çevrimiçi':'⚪ çevrimdışı'}</small><small>Bugün ${pl.sold||0} satış, ${pl.cust||0} müşteri</small>`; }
   if(id.startsWith('my:')){ const i=+id.slice(3), x=S.shops[i], T=TYPES[x.type]; return `<b>${T.emo} ${esc(x.name)}</b><small>Senin ${T.ad.toLocaleLowerCase('tr')} · ${open?'Açık':'Kapalı'} · günlük kira ${tl(DAY_RENT)}</small><small>Raflar ${x.shelves.filter(y=>y.p).length}/${x.shelves.length} dolu</small>${btn('Dükkâna git','shop:'+i)}`; }
@@ -901,7 +915,7 @@ function render(){
   const part=h<6?'Gece':h<11?'Sabah':h<17?'Öğle':h<19?'İkindi':h<22?'Akşam':'Gece';
   const night=isNight(); document.body.classList.toggle('night',night);
   $('clock').textContent=`${pad(h)}:${pad(now.getMinutes())} · ${part}`+(NET.on?` · Oda ${NET.code} · ${1+NET.remoteShops().filter(([,p])=>NET.online(p)).length} çevrimiçi`:ROOM?' · bağlanıyor…':'');
-  $('cash').textContent=tl(S.cash); $('pop').textContent=`${S.pop}/20`;
+  $('cash').textContent=tl(S.cash); $('pop').textContent=`${S.pop}`;
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
   document.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sp===S.speed)));
   // proje çubuğu
@@ -979,7 +993,7 @@ function render(){
   const ns=$('shelves').querySelector('[data-newshelf]'); if(ns) ns.onclick=()=>{ if(S.cash<nextShelfCost){ toast('Yeterli paran yok: '+tl(nextShelfCost)); return; } S.cash-=nextShelfCost; S.shelves.push({p:null,stok:0,fiyat:0}); addLog('Dükkânına yeni bir raf ekledin.'); save(); render(); };
   $('tip').textContent=S.shelves.some(s=>!s.p)?'İpucu: Çeşit arttıkça müşteri aradığını bulur, satış artar.':'İpucu: Fiyatı piyasanın biraz altında tutarsan neredeyse herkes alır.';
   { const st=cityStats(), col=st.c>=60?'#2F7D78':st.c>=40?'#E0A33A':'#D2553A', trend=st.c>=45?(st.free?'Yeni aileler taşınmak istiyor 🚚':'Talep yüksek ama boş ev yok'):st.c<40?'Aileler taşınmayı düşünüyor 📦':'Nüfus durgun';
-    $('cityCard').innerHTML=`<div class="row"><div><span class="k">Mahalle cazibesi</span><div style="font-size:30px;font-weight:900;color:${col};line-height:1.1">%${st.c}</div></div><div style="text-align:right"><b style="font-size:20px">${S.pop}/20</b><br><small>nüfus</small></div></div>
+    $('cityCard').innerHTML=`<div class="row"><div><span class="k">Mahalle cazibesi</span><div style="font-size:30px;font-weight:900;color:${col};line-height:1.1">%${st.c}</div></div><div style="text-align:right"><b style="font-size:20px">${S.pop}/${S.units.length}</b><br><small>nüfus / ev</small></div></div>
       <small style="font-weight:800;color:${col}">${trend}</small>
       ${st.f.map(([e,n,v])=>`<div><div class="pr"><span>${e} ${n}</span><span>%${v}</span></div><div class="bar" style="margin-top:3px"><i style="width:${v}%;background:${v>=60?'#2F7D78':v>=40?'#E0A33A':'#D2553A'}"></i></div></div>`).join('')}
       <b style="font-size:13px;margin-top:4px">Halkın sesi</b>${st.voice.slice(0,4).map(([e,t])=>`<small>${e} "${t}"</small>`).join('')}`; }
@@ -1005,7 +1019,7 @@ function render(){
         <div class="row"><small>Günlük kira <b style="color:var(--ink);font-size:15px">${tl(f.kira)}</b> ${f.kira>fr*1.15?'· <span style="color:#D2553A">çok yüksek</span>':f.kira<=fr?'· uygun':''}</small><div class="stepper"><button data-rk="${k}" data-d="-5" aria-label="Kirayı düşür">−</button><button data-rk="${k}" data-d="5" aria-label="Kirayı artır">+</button></div></div>
         ${f.req?`<div class="row" style="background:var(--track);border-radius:10px;padding:8px 10px"><small style="color:var(--ink)">🔧 ${f.req.t}</small><button class="btn gold" data-fix="${k}" style="min-height:40px;font-size:12.5px">Tamir et · ${tl(f.req.c)}</button></div>`:''}`
         :f.arrive?`<small>İlan verildi, yeni kiracı birazdan taşınacak.</small>`:`<small>Daire boş. İlan ver, kiracı gelsin; nüfus da artsın.</small><button class="btn" data-ad="${k}">İlan ver · ${tl(50)}</button>`)+`</div>`); }
-    const forSale=[]; for(let k=0;k<20;k++) if(!S.units[k].occ&&!S.units[k].own) forSale.push(k);
+    const forSale=[]; for(let k=0;k<S.units.length;k++) if(!S.units[k].occ&&!S.units[k].own) forSale.push(k);
     H.push(`<details class="fold" data-f="sale" ${FOLD.sale?'open':''}><summary>🏷️ Daire satın al<span class="sm2">${forSale.length} satılık · ${tl(flatPrice())}</span></summary>`);
     if(forSale.length) H.push(`<div class="card"><small>Daire al, kiraya ver: her gün kira gelir, her kiracı nüfusu 1 artırır.</small>${forSale.slice(0,4).map(k=>`<div class="row"><b style="font-size:13.5px">🏢 ${unitName(k)}</b><button class="btn ${S.cash>=flatPrice()?'':'ghost'}" data-buy="${k}" style="min-height:40px;font-size:12.5px">Satın al · ${tl(flatPrice())}</button></div>`).join('')}${forSale.length>4?`<small>+${forSale.length-4} daire daha</small>`:''}</div>`);
     else H.push(`<div class="card"><small>Satılık daire kalmadı. 2. etap yakında!</small></div>`);
@@ -1021,7 +1035,7 @@ function render(){
   }
   // komşular
   $('sumNb').textContent=S.pop+' kişi'+(NET.on?' · '+Object.keys(NET.players).length+' oyuncu':'');
-  $('nbList').innerHTML=`<div class="card"><h2>Sakinler · ${S.pop}/20 daire dolu</h2><div class="dots">${Array.from({length:20},(_,i)=>`<i style="${occ(i)?'background:'+(unitColor(i)||'#9A948A'):''}"></i>`).join('')}</div>${Array.from({length:20},(_,k)=>k).filter(occ).map(k=>`<div class="row" style="justify-content:flex-start;gap:10px;min-height:32px"><span class="tag">${unitName(k)}</span><b style="font-size:13.5px">${esc(resName(k))}</b></div>`).join('')}<small>Prototipte sakinler sanal. Gerçek oyunda daireleri arkadaşların alacak.</small></div>`+NEIGHBORS.map(n=>`<div class="card"><div class="row" style="justify-content:flex-start;gap:10px"><span class="sw" style="background:${n.renk}"></span><div><b style="font-size:14.5px">${n.ad}</b><br><small>${n.kisi} · ${n.tur}</small></div></div><small>Prototipte komşular bilgisayar tarafından işletiliyor. Gerçek sürümde kuzenin kendi telefonundan bu dükkânı işletecek.</small></div>`).join('');
+  $('nbList').innerHTML=`<div class="card"><h2>Sakinler · ${S.pop}/${S.units.length} daire dolu</h2><div class="dots">${Array.from({length:S.units.length},(_,i)=>`<i style="${occ(i)?'background:'+(unitColor(i)||'#9A948A'):''}"></i>`).join('')}</div>${Array.from({length:S.units.length},(_,k)=>k).filter(occ).map(k=>`<div class="row" style="justify-content:flex-start;gap:10px;min-height:32px"><span class="tag">${unitName(k)}</span><b style="font-size:13.5px">${esc(resName(k))}</b></div>`).join('')}<small>Mahalle cazip oldukça yeni aileler taşınır, evler dolunca yeni apartman yapılır.</small></div>`+NEIGHBORS.map(n=>`<div class="card"><div class="row" style="justify-content:flex-start;gap:10px"><span class="sw" style="background:${n.renk}"></span><div><b style="font-size:14.5px">${n.ad}</b><br><small>${n.kisi} · ${n.tur}</small></div></div><small>Prototipte komşular bilgisayar tarafından işletiliyor. Gerçek sürümde kuzenin kendi telefonundan bu dükkânı işletecek.</small></div>`).join('');
 }
 
 /* ================== RAF PENCERESİ ================== */

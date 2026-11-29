@@ -273,10 +273,10 @@ function newMarket(live){
 }
 const TAX=.15;
 const PROJECTS=[
- {id:'lamba',ad:'Sokak lambaları',bedel:1000,etki:'Akşam 19–23 arası müşteri gelmeye devam eder.',pop:1},
- {id:'yol',ad:'Yol genişletme',bedel:1500,vote:[{id:'kaldirim',ad:'Kaldırım',etki:'Yaya artar: tüm satışlar +%15'},{id:'bisiklet',ad:'Bisiklet yolu',etki:'Gençler gelir: su ve çikolata talebi 2 katı'}],pop:2},
- {id:'park',ad:'Mahalle parkı',bedel:2500,etki:'Çocuklu aileler için mahalle çok daha cazip olur.',pop:3},
- {id:'durak',ad:'Otobüs durağı',bedel:4000,vote:[{id:'durak_on',ad:'Bakkalın önüne',etki:'Senin müşterin +%25'},{id:'durak_kose',ad:'Köşeye',etki:'Herkesin müşterisi +%10'}],pop:2}
+ {id:'lamba',ad:'Sokak lambaları',bedel:250,etki:'Akşam 19–23 arası müşteri gelmeye devam eder.',pop:1},
+ {id:'yol',ad:'Yol genişletme',bedel:900,vote:[{id:'kaldirim',ad:'Kaldırım',etki:'Yaya artar: tüm satışlar +%15'},{id:'bisiklet',ad:'Bisiklet yolu',etki:'Gençler gelir: su ve çikolata talebi 2 katı'}],pop:2},
+ {id:'park',ad:'Mahalle parkı',bedel:1600,etki:'Çocuklu aileler için mahalle çok daha cazip olur.',pop:3},
+ {id:'durak',ad:'Otobüs durağı',bedel:2600,vote:[{id:'durak_on',ad:'Bakkalın önüne',etki:'Senin müşterin +%25'},{id:'durak_kose',ad:'Köşeye',etki:'Herkesin müşterisi +%10'}],pop:2}
 ];
 const NEIGHBORS=[{id:'ahmet',ad:"Ahmet'in Berberi",tur:'Berber',kisi:'Ahmet (kuzen)',renk:'#2F7D78',gelir:0.9},{id:'zeynep',ad:'Çiçekçi Zeynep',tur:'Çiçekçi',kisi:'Zeynep',renk:'#C2548E',gelir:0.6}];
 
@@ -345,8 +345,8 @@ function cityMinute(live){
   if(NET.on&&!NET.isHost()) return;
   if(S.build&&(S.min||0)>=S.build.start+S.build.dur){ const b=S.build.b; for(let i=0;i<5;i++) S.units.push({occ:false,own:null}); S.build=null; addLog(`🏢 ${BL[b]} Blok tamamlandı! 5 yeni daire boş, aileler taşınabilir.`); if(live){ toast(BL[b]+' Blok bitti!'); if(typeof M3!=='undefined'){ const [bx,by]=BLK(b); M3.cele={x:bx+85,z:by+59,t0:performance.now()}; } } if(typeof M3!=='undefined') M3.key=''; }
   if((S.min||0)%10) return; const st=cityStats(), c=st.c;
-  if(!st.free&&!S.build&&c>=50&&S.units.length<5*BL.length){ const b=S.units.length/5; S.build={b,start:S.min||0,dur:120}; addLog(`🏗️ Evler doldu ama talep yüksek! Yeni apartman inşaatı başladı: ${BL[b]} Blok`); if(live) toast('Yeni apartman yapılıyor: '+BL[b]+' Blok'); if(typeof M3!=='undefined') M3.key=''; }
-  const inP=Math.max(0,(c-50)/50)*1.5/6, outP=Math.max(0,(45-c)/45)*.4/6;
+  if(!st.free&&!S.build&&c>=50&&S.units.length<5*BL.length){ const b=S.units.length/5; S.build={b,start:S.min||0,dur:360}; addLog(`🏗️ Evler doldu ama talep yüksek! Yeni apartman inşaatı başladı: ${BL[b]} Blok`); if(live) toast('Yeni apartman yapılıyor: '+BL[b]+' Blok'); if(typeof M3!=='undefined') M3.key=''; }
+  const inP=Math.max(0,(c-50)/50)*.6/6, outP=Math.max(0,(45-c)/45)*.4/6;
   if(st.free&&Math.random()<inP){ const k=S.units.findIndex(u=>!u.occ&&!u.own); if(k<0) return; const used=S.units.map(u=>u.nm); const pool=FAMS.concat(SURN.map(x=>x+' Ailesi')).filter(n=>!used.includes(n)); const nm=pool[Math.floor(Math.random()*pool.length)]||('Aile '+(k+1));
     S.units[k].occ=true; S.units[k].own='npc'; S.units[k].nm=nm; recount();
     const best=st.f.slice().sort((a,b)=>b[2]-a[2])[0]; const why={Hizmet:'dükkânlar iyiymiş',Fiyatlar:'fiyatlar uygunmuş',Konfor:S.done.park?'parkı çok beğenmiş':'sokaklar güzelmiş',Kiralar:'kiralar makulmüş',Kalabalık:'sakin bir mahalleymiş'}[best[1]];
@@ -390,7 +390,7 @@ function simulateMinutes(mins,startTs,live){
     const h=new Date(startTs+i*stepMs).getHours();
     S.shops.forEach((shop,si)=>{
       const T=TYPES[shop.type], list=PRODUCTS.filter(p=>p.tur===shop.type);
-      const lambda=S.pop*0.35*hourFactor(h)*boost()*T.k*LV[lvOf(shop)-1].m;
+      const lambda=S.pop*0.035*hourFactor(h)*boost()*T.k*LV[lvOf(shop)-1].m;
       let n=Math.floor(lambda); if(Math.random()<lambda-n) n++;
       for(let c=0;c<n;c++){
         cust++; if(S.day) S.day.cust++;
@@ -407,7 +407,7 @@ function simulateMinutes(mins,startTs,live){
     flatMinute(live);
     if(live&&Math.random()<.04) flavor(h);
     // komşu dükkânların vergisi
-    addTax(NEIGHBORS.reduce((a,nb)=>a+nb.gelir,0)*hourFactor(h)*0.6,true);
+    addTax(NEIGHBORS.reduce((a,nb)=>a+nb.gelir,0)*hourFactor(h)*0.17,true);
   }
   const tax=gross*TAX;
   S.till.gross+=gross; S.till.tax+=tax; S.till.sold+=sold; S.till.lost+=lost; S.till.cust+=cust;
@@ -1110,8 +1110,8 @@ const todayStr=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth(
 function genQuests(){
   const d=new Date(), seed=d.getFullYear()*500+d.getMonth()*40+d.getDate(), rnd=k=>((Math.sin((seed+k)*91.7)*43758.5)%1+1)%1;
   const stocked=[...new Set(S.shops.flatMap(x=>x.shelves.filter(y=>y.p).map(y=>y.p)))]; const pid=stocked.length?stocked[Math.floor(rnd(1)*stocked.length)]:'ekmek';
-  const n=Math.max(6,Math.round((PMAP[pid].talep*22+6)*(.8+rnd(2)*.5)));
-  return [{k:'sell',pid,n,odul:120+Math.round(rnd(3)*8)*10},{k:'cust',n:30+Math.round(rnd(4)*4)*10,odul:150},{k:'net',n:300+Math.round(rnd(5)*6)*50,odul:200+Math.round(rnd(6)*5)*10}];
+  const f=clampN(S.pop/20,.3,3), n=Math.max(4,Math.round(PMAP[pid].talep*25*f*(.8+rnd(2)*.4)));
+  return [{k:'sell',pid,n,odul:120+Math.round(rnd(3)*8)*10},{k:'cust',n:Math.max(20,Math.round(f*120*(.8+rnd(4)*.4)/10)*10),odul:150},{k:'net',n:Math.max(200,Math.round(f*1500*(.8+rnd(5)*.4)/50)*50),odul:200+Math.round(rnd(6)*5)*10}];
 }
 function questProg(q){ const D=S.day; return q.k==='sell'?(D.sold[q.pid]||0):q.k==='cust'?D.cust:Math.round(D.gross*(1-TAX)); }
 function questText(q){ return q.k==='sell'?`${q.n} ${PMAP[q.pid].ad.toLocaleLowerCase('tr')} sat`:q.k==='cust'?`${q.n} müşteriye hizmet et`:`Bugün ${tl(q.n)} net kazan`; }

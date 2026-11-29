@@ -243,14 +243,62 @@ PRODUCTS.push(
  {id:'kolonya',ad:'Kolonya',toptan:40,piyasa:60,talep:.5,renk:'#CFE6C8',tur:'eczane'},
  {id:'surup',ad:'Öksürük şurubu',toptan:50,piyasa:75,talep:.4,renk:'#B04A4A',tur:'eczane'},
  {id:'vitamin',ad:'Vitamin',toptan:80,piyasa:120,talep:.3,renk:'#F4A640',tur:'eczane'});
-const TYPES={bakkal:{ad:'Bakkal',emo:'🛒',renk:'#D2553A',pop:0,k:1},kafe:{ad:'Kafe',emo:'☕',renk:'#8A5A3B',pop:8,k:.8},eczane:{ad:'Eczane',emo:'💊',renk:'#3FA36B',pop:12,k:.45}};
-const RENT_SLOTS=['r1-0','r1-2','r1-3','r1-4','r2-2'], RENT_COST=600, DAY_RENT=50;
+PRODUCTS.push(
+ {id:'sac',ad:'Saç tıraşı',toptan:15,piyasa:80,talep:1,renk:'#2F7D78',tur:'berber'},
+ {id:'sakal',ad:'Sakal tıraşı',toptan:8,piyasa:50,talep:.7,renk:'#5E6675',tur:'berber'},
+ {id:'cocuk',ad:'Çocuk tıraşı',toptan:10,piyasa:60,talep:.5,renk:'#7FB6D6',tur:'berber'},
+ {id:'fon',ad:'Fön',toptan:5,piyasa:40,talep:.4,renk:'#E0B45A',tur:'berber'},
+ {id:'boya',ad:'Saç boyası',toptan:60,piyasa:250,talep:.2,renk:'#8D5AB0',tur:'berber'},
+ {id:'cilt',ad:'Cilt bakımı',toptan:40,piyasa:180,talep:.15,renk:'#E58FA8',tur:'berber'},
+ {id:'somun',ad:'Somun ekmek',toptan:4,piyasa:8,talep:1,renk:'#D9A55B',tur:'firin'},
+ {id:'pogaca',ad:'Poğaça',toptan:6,piyasa:15,talep:.7,renk:'#E8C27A',tur:'firin'},
+ {id:'acma',ad:'Açma',toptan:5,piyasa:12,talep:.6,renk:'#C98A4B',tur:'firin'},
+ {id:'pide',ad:'Pide',toptan:10,piyasa:25,talep:.5,renk:'#B5743A',tur:'firin'},
+ {id:'kurabiye',ad:'Kurabiye',toptan:25,piyasa:60,talep:.35,renk:'#8A5A3B',tur:'firin'},
+ {id:'baklava',ad:'Baklava',toptan:20,piyasa:45,talep:.3,renk:'#C9A23A',tur:'firin'},
+ {id:'gul',ad:'Gül',toptan:10,piyasa:30,talep:1,renk:'#D2553A',tur:'cicekci'},
+ {id:'papatya',ad:'Papatya buketi',toptan:25,piyasa:70,talep:.6,renk:'#F4F1EA',tur:'cicekci'},
+ {id:'saksi',ad:'Saksı çiçeği',toptan:40,piyasa:110,talep:.5,renk:'#6FA85A',tur:'cicekci'},
+ {id:'orkide',ad:'Orkide',toptan:120,piyasa:300,talep:.2,renk:'#9B6AD0',tur:'cicekci'},
+ {id:'gbuket',ad:'Gelin buketi',toptan:150,piyasa:400,talep:.1,renk:'#F2D7E6',tur:'cicekci'},
+ {id:'corba',ad:'Mercimek çorbası',toptan:12,piyasa:45,talep:1,renk:'#E0A33A',tur:'lokanta'},
+ {id:'pilav',ad:'Pilav',toptan:10,piyasa:40,talep:.8,renk:'#F3E3B5',tur:'lokanta'},
+ {id:'fasulye',ad:'Kuru fasulye',toptan:25,piyasa:90,talep:.7,renk:'#B04A4A',tur:'lokanta'},
+ {id:'ayran',ad:'Ayran',toptan:5,piyasa:20,talep:.7,renk:'#E6F1F5',tur:'lokanta'},
+ {id:'kofte',ad:'Köfte',toptan:50,piyasa:160,talep:.5,renk:'#8A5A3B',tur:'lokanta'},
+ {id:'sutlac',ad:'Sütlaç',toptan:12,piyasa:45,talep:.3,renk:'#F0D9A8',tur:'lokanta'},
+ {id:'tavuk',ad:'Tavuk (kg)',toptan:110,piyasa:150,talep:1,renk:'#F0C7A0',tur:'kasap'},
+ {id:'kiyma',ad:'Kıyma (kg)',toptan:380,piyasa:480,talep:.8,renk:'#B04A4A',tur:'kasap'},
+ {id:'kusbasi',ad:'Kuşbaşı (kg)',toptan:420,piyasa:530,talep:.5,renk:'#9A3A3A',tur:'kasap'},
+ {id:'sucuk',ad:'Sucuk',toptan:250,piyasa:340,talep:.4,renk:'#8A2A2A',tur:'kasap'},
+ {id:'pirzola',ad:'Pirzola',toptan:550,piyasa:700,talep:.2,renk:'#C25A5A',tur:'kasap'},
+ {id:'domates',ad:'Domates (kg)',toptan:15,piyasa:30,talep:1,renk:'#D2553A',tur:'manav'},
+ {id:'patates',ad:'Patates (kg)',toptan:10,piyasa:22,talep:.8,renk:'#C9A67A',tur:'manav'},
+ {id:'sogan',ad:'Soğan (kg)',toptan:8,piyasa:18,talep:.7,renk:'#E8C27A',tur:'manav'},
+ {id:'elma',ad:'Elma (kg)',toptan:20,piyasa:40,talep:.6,renk:'#C2302A',tur:'manav'},
+ {id:'portakal',ad:'Portakal (kg)',toptan:18,piyasa:35,talep:.5,renk:'#F08A2B',tur:'manav'},
+ {id:'muz',ad:'Muz (kg)',toptan:35,piyasa:65,talep:.4,renk:'#F2D24B',tur:'manav'});
+const TYPES={
+ bakkal:{ad:'Bakkal',emo:'🛒',renk:'#D2553A',pop:0,k:1,sn:'Senin Bakkalın'},
+ berber:{ad:'Berber',emo:'✂️',renk:'#2F7D78',pop:0,k:.4,sn:'Senin Berberin'},
+ firin:{ad:'Fırın',emo:'🥖',renk:'#C98A4B',pop:0,k:.9,sn:'Senin Fırının'},
+ kafe:{ad:'Kafe',emo:'☕',renk:'#8A5A3B',pop:12,k:.8,sn:'Senin Kafen'},
+ eczane:{ad:'Eczane',emo:'💊',renk:'#3FA36B',pop:12,k:.45,sn:'Senin Eczanen'},
+ cicekci:{ad:'Çiçekçi',emo:'💐',renk:'#C2548E',pop:12,k:.35,sn:'Senin Çiçekçin'},
+ lokanta:{ad:'Lokanta',emo:'🍲',renk:'#E0703A',pop:30,k:.7,sn:'Senin Lokantan'},
+ kasap:{ad:'Kasap',emo:'🥩',renk:'#9A3A3A',pop:30,k:.35,sn:'Senin Kasabın'},
+ manav:{ad:'Manav',emo:'🍅',renk:'#6FA85A',pop:30,k:.8,sn:'Senin Manavın'}};
+const CITY_LV=[{ad:'Sokak',emo:'🏘️',pop:0},{ad:'Mahalle',emo:'🏙️',pop:12},{ad:'Semt',emo:'🌆',pop:30},{ad:'İlçe',emo:'🏛️',pop:60}];
+const cityLv=()=>{ let i=0; CITY_LV.forEach((c,k)=>{ if(S.pop>=c.pop) i=k; }); return i; };
+function poss(w){ const p=w.split(' '), last=p.pop(); const v=(last.match(/[aeıioöuü]/gi)||['a']).pop().toLowerCase(); const endsV=/[aeıioöuü]$/i.test(last);
+  const suf=endsV?'n':({a:'ın',ı:'ın',e:'in',i:'in',o:'un',u:'un',ö:'ün',ü:'ün'})[v]; const base=!endsV&&/p$/.test(last)?last.slice(0,-1)+'b':last; return 'Senin '+p.concat([base+suf]).join(' '); }
+const RENT_SLOTS=['r1-0','r1-2','r1-3','r1-4','r2-1','r2-2','r1-5','r1-6','r1-7','r2-5','r2-6','r2-7'], RENT_COST=600, DAY_RENT=50;
 const PMAP=Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
 function mk(pid){ const m=(typeof S!=='undefined'&&S&&S.mkt&&S.mkt.items)||{}; return m[pid]||{t:1,p:1}; }
 PRODUCTS.forEach(p=>{ p.t0=p.toptan; p.p0=p.piyasa; delete p.toptan; delete p.piyasa;
   Object.defineProperty(p,'toptan',{get(){return Math.max(1,Math.round(p.t0*mk(p.id).t));}});
   Object.defineProperty(p,'piyasa',{get(){return Math.max(1,Math.round(p.p0*mk(p.id).p));}}); });
-TYPES.bakkal.lv=['Bakkal','Market','Süpermarket']; TYPES.kafe.lv=['Kafe','Kafe & Pastane','Kafe Zinciri']; TYPES.eczane.lv=['Eczane','Büyük Eczane','Sağlık Merkezi'];
+TYPES.bakkal.lv=['Bakkal','Market','Süpermarket']; TYPES.berber.lv=['Berber','Kuaför','Güzellik Salonu']; TYPES.firin.lv=['Fırın','Pastane','Unlu Mamuller']; TYPES.cicekci.lv=['Çiçekçi','Çiçek Evi','Çiçek Bahçesi']; TYPES.lokanta.lv=['Lokanta','Restoran','Restoran Zinciri']; TYPES.kasap.lv=['Kasap','Şarküteri','Et Dünyası']; TYPES.manav.lv=['Manav','Halk Pazarı','Organik Market']; TYPES.kafe.lv=['Kafe','Kafe & Pastane','Kafe Zinciri']; TYPES.eczane.lv=['Eczane','Büyük Eczane','Sağlık Merkezi'];
 const LV=[{cap:20,raf:6,m:1},{cap:30,raf:8,m:1.4,cost:2500,pop:10},{cap:40,raf:10,m:1.9,cost:6000,pop:16}];
 const lvOf=sh=>sh.lv||1;
 const capNow=()=>LV[lvOf(curShop())-1].cap;
@@ -302,7 +350,7 @@ function prepUnits(o){ if(!o.units){ o.units=Array.from({length:20},(_,k)=>({occ
 prepUnits(S); prep(S);
 const occ=k=>!!(S.units[k]&&S.units[k].occ);
 const ownMe=k=>S.units[k]&&S.units[k].own==='me';
-const recount=()=>{ S.pop=S.units.filter(u=>u.occ).length; };
+const recount=()=>{ S.pop=S.units.filter(u=>u.occ).length; if(typeof cityLv==='function'){ const l=cityLv(); if(S.cityLv==null) S.cityLv=l; else if(l>S.cityLv){ S.cityLv=l; const L=CITY_LV[l]; const nt=Object.values(TYPES).filter(T=>T.pop===L.pop).map(T=>T.ad).join(', '); addLog(`🎉 Artık bir ${L.ad}! Yeni dükkânlar açılabilir: ${nt}`); if(typeof toast==='function') toast(L.emo+' '+L.ad+' oldunuz! '+nt+' açıldı'); } else if(l<S.cityLv) S.cityLv=l; } };
 const BL='ABCDEFGHIJKLMNOPRSTUVYZ';
 function BLK(b){ if(b<4) return [[16,20,1],[204,20,1],[16,462,-1],[204,462,-1]][b].concat([BL[b]]); const i=b-4, pair=i>>1, top=i%2===0, side=pair%2===0?1:-1, col=(pair>>1)+1;
   const bx=side>0?204+188*col:16-188*col; return [bx,top?20:462,top?1:-1,BL[b]]; }
@@ -316,10 +364,11 @@ function addFamilies(n){ for(let k=0;k<S.units.length&&n>0;k++){ const u=S.units
 /* ---- SimCity tarzı nüfus ---- */
 const FAMS=['Aydın Ailesi','Koç Ailesi','Polat Ailesi','Kurt Ailesi','Arslan Ailesi','Doğan Ailesi','Yıldız Ailesi','Çelik Ailesi','Erdem Ailesi','Kaplan Ailesi','Güneş Ailesi','Tekin Ailesi','Uçar Ailesi','Sarı Ailesi','Bulut Ailesi','Öğrenci Kerem','Emekli Nesrin Hanım','Genç çift Ayşe ile Onur','Doktor Selim Bey','Öğretmen Melek Hanım'];
 const SURN=['Akın','Bayram','Cengiz','Duman','Ekinci','Fidan','Gök','Işık','Kara','Kılıç','Oral','Özer','Sevim','Şen','Taş','Toprak','Ünal','Varol','Yalçın','Zengin','Acar','Bilgin','Çınar','Demir','Erol','Güler','Kaya','Önal','Sezer','Tuna'];
-const NEEDS=['bakkal','kafe','eczane','berber','cicekci','firin'], NEED_AD={bakkal:'bakkal',kafe:'kafe',eczane:'eczane',berber:'berber',cicekci:'çiçekçi',firin:'fırın'};
+const NEED_AD={bakkal:'bakkal',kafe:'kafe',eczane:'eczane',berber:'berber',cicekci:'çiçekçi',firin:'fırın',lokanta:'lokanta',kasap:'kasap',manav:'manav'};
 function cityStats(){
   const types=new Set(['berber','cicekci']); S.shops.forEach(x=>types.add(x.type)); if(NET.on) Object.values(NET.players).forEach(p=>p.type&&types.add(p.type));
   const allSh=S.shops.flatMap(x=>x.shelves), stocked=allSh.filter(x=>x.p&&x.stok>0);
+  const NEEDS=Object.keys(TYPES).filter(k=>TYPES[k].pop<=S.pop);
   const variety=NEEDS.filter(n=>types.has(n)).length/NEEDS.length, stock=allSh.length?stocked.length/allSh.length:0;
   const hizmet=Math.round(100*(.6*variety+.4*stock));
   const ratios=stocked.map(x=>x.fiyat/PMAP[x.p].piyasa), avgR=ratios.length?ratios.reduce((a,b)=>a+b,0)/ratios.length:1;
@@ -458,7 +507,7 @@ const randRes=()=>{ const L=[]; for(let k=1;k<S.units.length;k++) if(occ(k)) L.p
 function onSale(pid,price,si){
   if(si){ if(Math.random()<.3) addLog(`${randRes()} ${S.shops[si].name} dükkânından ${PMAP[pid].ad.toLocaleLowerCase('tr')} aldı · ${tl(price)}`); bubble(`+${tl(price)} ${EMO[pid]||TYPES[S.shops[si].type].emo}`); return; }
   if(Math.random()<.3) addLog(`${randRes()} senden ${PMAP[pid].ad.toLocaleLowerCase('tr')} aldı · ${tl(price)}`);
-  walkIn(); bubble(`+${tl(price)} ${EMO[pid]}`);
+  walkIn(); bubble(`+${tl(price)} ${EMO[pid]||TYPES[S.shops[0].type].emo}`);
 }
 function flavor(h){
   const L=[];
@@ -695,8 +744,8 @@ function build3D(night){
   // dükkânlar
   const parkOn=!!S.done.park, SH=30;
   const CP=S.vote?null:curProj(), parkSite=CP&&CP.id==='park';
-  const row1=[['bos'],['on','✂️','Berber',"Ahmet'in",'#2F7D78'],['bos'],['bos'],['bos']];
-  const row2=[['on','💐','Çiçekçi',"Zeynep'in",'#C2548E'],[S.pop>=20?'bos':'kilit','🥖','Fırın','🔒 20 kişi','#9A948A'],['bos'],parkOn?['park']:parkSite?['site']:['bos'],(parkOn||parkSite)?['skip']:['bos']];
+  const row1=[['bos'],['on','✂️','Berber',"Ahmet'in",'#2F7D78'],['bos'],['bos'],['bos'],['bos'],['bos'],['bos']];
+  const row2=[['on','💐','Çiçekçi',"Zeynep'in",'#C2548E'],['bos'],['bos'],parkOn?['park']:parkSite?['site']:['bos'],(parkOn||parkSite)?['skip']:['bos'],['bos'],['bos'],['bos']];
   S.shops.forEach((sh,idx)=>{ const [r,i]=sh.slot.slice(1).split('-').map(Number), T=TYPES[sh.type]; (r===1?row1:row2)[i]=idx?['my',T.emo,T.ad,'Senin',T.renk,idx]:['me',T.emo,T.ad,'Senin',T.renk]; });
   if(NET.on) NET.remoteShops().forEach(([u,pl])=>{ if(!pl.slot) return; const [r,i]=pl.slot.slice(1).split('-').map(Number), T=TYPES[pl.type]||TYPES.bakkal; (r===1?row1:row2)[i]=['pl',T.emo,T.ad,pl.name+(NET.online(pl)?' · 🟢':''),'#3C7DBF',u,pl.lv||1,pl.type]; });
   const row=(R,z0,front,d)=>R.forEach((s,i)=>{
@@ -733,6 +782,10 @@ function build3D(night){
     if(name==='Bakkal'){ for(const [k,col] of [[0,'#E0A33A'],[1,'#6FA85A'],[2,'#D2553A']]){ const [a,b]=zr(2,6); addBox(M3.faces,x0+6+k*8,a,x0+13+k*8,b,0,4.5,col,{shadow:false}); } }
     if(name==='Berber'){ const [a,b]=zr(1.5,3.5); for(let k=0;k<7;k++) addBox(M3.faces,x0+3,a,x0+5,b,k*2,(k+1)*2,['#D2553A','#FFFFFF','#3C7DBF'][k%3],{shadow:false}); }
     if(name==='Çiçekçi'){ for(let k=0;k<4;k++){ const [a,b]=zr(2,5); addBox(M3.faces,x0+6+k*7,a,x0+11+k*7,b,0,3,'#B0713F',{shadow:false}); addBox(M3.faces,x0+6.5+k*7,a+.5,x0+10.5+k*7,b-.5,3,6,['#E86A9A','#F4C04E','#E86A9A','#9B6AD0'][k],{shadow:false}); } }
+    if(name==='Fırın'){ addBox(M3.faces,x1-16,z0+20,x1-8,z0+28,SHh,SHh+14,'#8C6B4F',{shadow:false}); const [a,b]=zr(2,5); for(let k=0;k<3;k++) addBox(M3.faces,x0+6+k*9,a,x0+13+k*9,b,0,3+k%2,['#D9A55B','#E8C27A','#B5743A'][k],{shadow:false}); }
+    if(name==='Lokanta'){ for(const k of [0,1]){ const [a,b]=zr(3,8); const tx=x0+10+k*22; addBox(M3.faces,tx,a,tx+10,b,4,5,'#FFFFFF',{shadow:false}); addBox(M3.faces,tx+4.5,a+2,tx+5.5,b-2,0,14,'#5E6675',{shadow:false}); addBox(M3.faces,tx-3,a-2,tx+13,b+2,14,15,c,{shadow:false}); } }
+    if(name==='Kasap'){ const [a,b]=zr(1.6,2.4); addBox(M3.faces,x0+6,a,x0+20,b,31,36,'#FFFFFF',{shadow:false}); addBox(M3.faces,x0+8,a,x0+18,b,32,35,'#9A3A3A',{shadow:false}); }
+    if(name==='Manav'){ const [a,b]=zr(2,7); for(let k=0;k<4;k++){ addBox(M3.faces,x0+5+k*9,a,x0+13+k*9,b,0,4,'#B0713F',{shadow:false}); addBox(M3.faces,x0+5.5+k*9,a+.5,x0+12.5+k*9,b-.5,4,5.5,['#D2553A','#F08A2B','#F2D24B','#6FA85A'][k],{shadow:false}); } }
     if(name==='Kafe'){ for(const k of [0,1]){ const [a,b]=zr(3,7); const tx=x0+12+k*20; addBox(M3.faces,tx,a,tx+8,b,4,5,'#FFFFFF',{shadow:false}); addBox(M3.faces,tx+3.5,a+1,tx+4.5,b-1,0,4,'#5E6675',{shadow:false}); addBox(M3.faces,tx-4,a+1,tx-1,b-1,0,3,'#B5562F',{shadow:false}); } }
     if(name==='Eczane'){ const [a,b]=zr(1.6,2.4); addBox(M3.faces,x0+6,a,x0+16,b,31,34,'#3FA36B',{shadow:false}); addBox(M3.faces,x0+9.5,a,x0+12.5,b,29,36,'#3FA36B',{shadow:false}); }
     if(lvv>1){ const zz2=front+d*.4; for(let f=1;f<lvv;f++){ const y0=30+(f-1)*12+3; addQuad([[x0+6,y0,zz2],[x1-6,y0,zz2],[x1-6,y0+6,zz2],[x0+6,y0+6,zz2]],[0,0,d],night?'#FFD9A0':'#A9CBD8',night,{edge:'rgba(255,255,255,.9)'}); } if(lvv===3) addBox(M3.faces,cx-3,z0+40,cx+3,z0+60,SHh,SHh+8,c,{shadow:false}); }
@@ -892,7 +945,7 @@ function cardHTML(id){
     return `<b>🏢 ${nm} Blok</b><small>${[0,1,2,3,4].filter(j=>occ(k0+j)).length}/5 daire dolu</small><small>${L.map((x,i)=>`${i+1}. ${esc(x)}`).join(' · ')}</small>${L.includes('Boş daire')?btn('Daire satın al · '+tl(flatPrice()),'komsu'):btn('Dairelerim','komsu')}`; }
   if(id.startsWith('pl:')){ const pl=NET.players[id.slice(3)]; if(!pl) return ''; const T=TYPES[pl.type]||TYPES.bakkal; return `<b>${T.emo} ${esc(pl.shopName||pl.name)}</b><small>${esc(pl.name)} işletiyor · ${T.lv[(pl.lv||1)-1]} · ${NET.online(pl)?'🟢 çevrimiçi':'⚪ çevrimdışı'}</small><small>Bugün ${pl.sold||0} satış, ${pl.cust||0} müşteri</small>`; }
   if(id.startsWith('my:')){ const i=+id.slice(3), x=S.shops[i], T=TYPES[x.type]; return `<b>${T.emo} ${esc(x.name)}</b><small>Senin ${T.ad.toLocaleLowerCase('tr')} · ${open?'Açık':'Kapalı'} · günlük kira ${tl(DAY_RENT)}</small><small>Raflar ${x.shelves.filter(y=>y.p).length}/${x.shelves.length} dolu</small>${btn('Dükkâna git','shop:'+i)}`; }
-  if(id.startsWith('lot')){ const sl=(id.startsWith('lot150')?'r1-':'r2-')+id.slice(-1); if(RENT_SLOTS.includes(sl)) return `<b>🏷️ Kiralık dükkân</b><small>Açılış ${tl(RENT_COST)} · günlük kira ${tl(DAY_RENT)}</small><small>Kafe nüfus 8'de, eczane 12'de açılır · şu an ${S.pop}</small>${btn('Kirala','rent:'+sl)}`;
+  if(id.startsWith('lot')){ const sl=(id.startsWith('lot150')?'r1-':'r2-')+id.slice(-1); if(RENT_SLOTS.includes(sl)) return `<b>🏷️ Kiralık dükkân</b><small>Açılış ${tl(RENT_COST)} · günlük kira ${tl(DAY_RENT)}</small><small>${CITY_LV[cityLv()].ad} seviyesinde ${Object.values(TYPES).filter(T=>T.pop<=S.pop).length} çeşit açık · nüfus ${S.pop}</small>${btn('Kirala','rent:'+sl)}`;
     return `<b>🏛️ Belediye arsası</b><small>Mahalle parkı için ayrıldı</small><small>Vergi kasası dolunca burada park yapılacak.</small>`; }
   if(id.startsWith('lot')) return `<b>🏷️ Kiralık dükkân</b><small>Haftalık kira ₺300 · Bakkal, kafe ya da eczane açılabilir</small><small>Kiralama bir sonraki sürümde geliyor.</small>`;
   if(id==='firin') return `<b>🥖 Fırın arsası</b><small>Nüfus 20 olunca açılır · şu an ${S.pop}</small><small>Mahalle büyüdükçe bu arsaya fırın kurulacak.</small>`;
@@ -958,7 +1011,7 @@ function render(){
     else { const lock=S.pop<nx.pop; uc.innerHTML=`<div class="row"><h2>Dükkânı büyüt: ${T.lv[lv]}</h2><span class="tag">Seviye ${lv}/3</span></div><small>+%${Math.round((nx.m/LV[lv-1].m-1)*100)} müşteri · en fazla ${nx.raf} raf · raf başı ${nx.cap} ürün · binan da büyür</small>
       <button class="btn ${lock||S.cash<nx.cost?'ghost':'gold'}" id="upBtn">${lock?'🔒 Nüfus '+nx.pop+' olunca':'Büyüt · '+tl(nx.cost)}</button>`;
       $('upBtn').onclick=()=>{ if(lock){ toast('Önce mahalle büyümeli: nüfus '+nx.pop); return; } if(S.cash<nx.cost){ toast('Yeterli paran yok: '+tl(nx.cost)); return; }
-        S.cash-=nx.cost; sh.lv=lv+1; if(sh.name.startsWith('Senin ')) sh.name=({'Market':'Senin Marketin','Süpermarket':'Senin Süpermarketin','Kafe & Pastane':'Senin Kafe & Pastanen','Kafe Zinciri':'Senin Kafe Zincirin','Büyük Eczane':'Senin Büyük Eczanen','Sağlık Merkezi':'Senin Sağlık Merkezin'})[T.lv[lv]]||sh.name; addLog(`🎉 Dükkânın büyüdü: ${T.lv[lv]}!`); if(NET.on) NET.push(`dükkânını büyüttü: ${T.lv[lv]} ⭐`); toast(T.lv[lv]+' oldun!'); M3.key=''; save(); render(); }; } }
+        S.cash-=nx.cost; sh.lv=lv+1; if(sh.name.startsWith('Senin ')) sh.name=poss(T.lv[lv]); addLog(`🎉 Dükkânın büyüdü: ${T.lv[lv]}!`); if(NET.on) NET.push(`dükkânını büyüttü: ${T.lv[lv]} ⭐`); toast(T.lv[lv]+' oldun!'); M3.key=''; save(); render(); }; } }
   { const tb=$('shopTabs'); tb.hidden=S.shops.length<2; if(S.shops.length>1){ tb.innerHTML=S.shops.map((x,i)=>`<button data-shop="${i}" aria-pressed="${i===S.cur}">${TYPES[x.type].emo} ${TYPES[x.type].ad}</button>`).join(''); tb.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{ S.cur=+b.dataset.shop; save(); render(); }); } }
   if(S.day){ const Q=S.day.quests; $('questCard').innerHTML=``+Q.map((q,i)=>{ const pr=Math.min(q.n,questProg(q)), done=pr>=q.n, cl=S.day.claimed.includes(i);
       return `<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:13.5px;${cl?'text-decoration:line-through;opacity:.55':''}">${questText(q)}</b><div class="bar" style="margin-top:4px"><i style="width:${pr/q.n*100}%;background:${done?'#2F7D78':'#E0A33A'}"></i></div><small>${q.k==='net'?tl(pr)+' / '+tl(q.n):pr+' / '+q.n} · ödül ${tl(q.odul)}</small></div>${cl?'<span class="tag">Alındı</span>':`<button class="btn ${done?'gold':'ghost'}" data-q="${i}" style="min-height:40px;font-size:12.5px" ${done?'':'disabled'}>Al</button>`}</div>`; }).join('');
@@ -994,7 +1047,8 @@ function render(){
   const ns=$('shelves').querySelector('[data-newshelf]'); if(ns) ns.onclick=()=>{ if(S.cash<nextShelfCost){ toast('Yeterli paran yok: '+tl(nextShelfCost)); return; } S.cash-=nextShelfCost; S.shelves.push({p:null,stok:0,fiyat:0}); addLog('Dükkânına yeni bir raf ekledin.'); save(); render(); };
   $('tip').textContent=S.shelves.some(s=>!s.p)?'İpucu: Çeşit arttıkça müşteri aradığını bulur, satış artar.':'İpucu: Fiyatı piyasanın biraz altında tutarsan neredeyse herkes alır.';
   { const st=cityStats(), col=st.c>=60?'#2F7D78':st.c>=40?'#E0A33A':'#D2553A', trend=st.c>=45?(st.free?'Yeni aileler taşınmak istiyor 🚚':'Talep yüksek ama boş ev yok'):st.c<40?'Aileler taşınmayı düşünüyor 📦':'Nüfus durgun';
-    $('cityCard').innerHTML=`<div class="row"><div><span class="k">Mahalle cazibesi</span><div style="font-size:30px;font-weight:900;color:${col};line-height:1.1">%${st.c}</div></div><div style="text-align:right"><b style="font-size:20px">${S.pop}/${S.units.length}</b><br><small>nüfus / ev</small></div></div>
+    const cl=cityLv(), nx=CITY_LV[cl+1];
+    $('cityCard').innerHTML=`<div class="row" style="background:var(--track);border-radius:12px;padding:8px 10px"><b style="font-size:15px">${CITY_LV[cl].emo} ${CITY_LV[cl].ad}</b><small>${nx?nx.emo+' '+nx.ad+' için '+(nx.pop-S.pop)+' kişi daha':'En üst seviye'}</small></div>${nx?`<div class="bar"><i style="width:${Math.round((S.pop-CITY_LV[cl].pop)/(nx.pop-CITY_LV[cl].pop)*100)}%;background:#3C7DBF"></i></div>`:''}<div class="row"><div><span class="k">Mahalle cazibesi</span><div style="font-size:30px;font-weight:900;color:${col};line-height:1.1">%${st.c}</div></div><div style="text-align:right"><b style="font-size:20px">${S.pop}/${S.units.length}</b><br><small>nüfus / ev</small></div></div>
       <small style="font-weight:800;color:${col}">${trend}</small>
       ${st.f.map(([e,n,v])=>`<div><div class="pr"><span>${e} ${n}</span><span>%${v}</span></div><div class="bar" style="margin-top:3px"><i style="width:${v}%;background:${v>=60?'#2F7D78':v>=40?'#E0A33A':'#D2553A'}"></i></div></div>`).join('')}
       <b style="font-size:13px;margin-top:4px">Halkın sesi</b>${st.voice.slice(0,4).map(([e,t])=>`<small>${e} "${t}"</small>`).join('')}`; }
@@ -1125,16 +1179,16 @@ function openRent(slot){
   const box=$('sheetBox');
   box.innerHTML=`<div class="row"><h2 id="shTitle">Dükkân kirala</h2><button class="btn ghost" id="shClose" style="min-height:40px">Kapat</button></div>
     <small>Açılış ${tl(RENT_COST)} · sonra günlük kira ${tl(DAY_RENT)}. Ne açacağını seç; nüfus arttıkça yeni türler açılır.</small>
-    <div class="plist">${Object.entries(TYPES).map(([k,T])=>{ const lock=S.pop<T.pop; return `<button class="pitem" data-t="${k}" ${lock?'disabled style="opacity:.45"':''}><span class="sw" style="background:${T.renk};display:flex;align-items:center;justify-content:center;font-size:15px">${T.emo}</span><span style="flex:1"><b>${T.ad}</b><br><small>${lock?'🔒 Nüfus '+T.pop+' olunca':PRODUCTS.filter(p=>p.tur===k).slice(0,3).map(p=>p.ad).join(', ')+'…'}</small></span></button>`; }).join('')}</div>`;
+    ${CITY_LV.slice(0,3).map((L,li)=>`<div class="sec">${L.emo} ${L.ad}${S.pop<L.pop?' · 🔒 nüfus '+L.pop:''}</div><div class="plist">${Object.entries(TYPES).filter(([,T])=>T.pop===L.pop).map(([k,T])=>{ const lock=S.pop<T.pop; return `<button class="pitem" data-t="${k}" ${lock?'disabled style="opacity:.45"':''}><span class="sw" style="background:${T.renk};display:flex;align-items:center;justify-content:center;font-size:15px">${T.emo}</span><span style="flex:1"><b>${T.ad}</b><br><small>${PRODUCTS.filter(p=>p.tur===k).slice(0,3).map(p=>p.ad).join(', ')}…</small></span></button>`; }).join('')}</div>`).join('')}`;
   $('shClose').onclick=()=>$('sheet').classList.remove('on');
   box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; if(S.cash<RENT_COST){ toast('Yeterli paran yok: '+tl(RENT_COST)); return; }
-    const T=TYPES[b.dataset.t]; S.cash-=RENT_COST; S.shops.push({type:b.dataset.t,slot,name:'Senin '+T.ad+'n',shelves:[0,1,2,3].map(()=>({p:null,stok:0,fiyat:0}))});
+    const T=TYPES[b.dataset.t]; S.cash-=RENT_COST; S.shops.push({type:b.dataset.t,slot,name:T.sn,shelves:[0,1,2,3].map(()=>({p:null,stok:0,fiyat:0}))});
     S.cur=S.shops.length-1; pubLog(`yeni dükkân açtı: ${T.emo} ${T.ad}`); save(); $('sheet').classList.remove('on'); if(M3.on&&M3.card){ M3.sel=null; M3.card.hidden=true; M3.hint.hidden=false; } M3.key=''; lastMapKey=''; go('dukkan'); render(); toast(T.ad+' açıldı! Raflarını doldur.'); });
   $('sheet').classList.add('on');
 }
 
 /* ================== ÇEVRİMİÇİ (Firebase) ================== */
-const SLOTS=['r1-0','r1-2','r1-3','r1-4','r2-2'], VOTE_MS=5*60*1000;
+const SLOTS=['r1-0','r1-2','r1-3','r1-4','r2-1','r2-2','r1-5','r1-6','r1-7','r2-5','r2-6','r2-7'], VOTE_MS=5*60*1000;
 const NET={on:false,ok:false,uid:null,code:null,db:null,players:{},shared:null,rlog:[],pend:0,off:0,lastPush:0,sig:'',name:''};
 const srvNow=()=>Date.now()+NET.off;
 function hhmm(ts){ const d=new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes()); }
@@ -1228,7 +1282,7 @@ NET.online=p=>p&&p.seen&&srvNow()-p.seen<90000;
 /* ---- lobi ---- */
 function lobby(){
   const box=$('sheetBox'); let type='bakkal';
-  const types=Object.entries(TYPES).map(([k,T])=>`<button class="pitem" data-lt="${k}" aria-pressed="${k==='bakkal'}"><span class="sw" style="background:${T.renk};display:flex;align-items:center;justify-content:center;font-size:15px">${T.emo}</span><span style="flex:1"><b>${T.ad}</b><br><small>${PRODUCTS.filter(p=>p.tur===k).slice(0,3).map(p=>p.ad).join(', ')}…</small></span></button>`).join('');
+  const types=Object.entries(TYPES).filter(([,T])=>T.pop===0).map(([k,T])=>`<button class="pitem" data-lt="${k}" aria-pressed="${k==='bakkal'}"><span class="sw" style="background:${T.renk};display:flex;align-items:center;justify-content:center;font-size:15px">${T.emo}</span><span style="flex:1"><b>${T.ad}</b><br><small>${PRODUCTS.filter(p=>p.tur===k).slice(0,3).map(p=>p.ad).join(', ')}…</small></span></button>`).join('');
   box.innerHTML=`<h2 id="shTitle">Mahalleye hoş geldin</h2><small>Arkadaşınla aynı mahallede oyna: biri mahalle kurar, diğeri kodla katılır.</small>
     <label class="f">Adın<input type="text" id="lName" maxlength="14" placeholder="Ali"></label>
     <b style="font-size:13px">Dükkânın ne olsun?</b><div class="plist">${types}</div>
@@ -1264,6 +1318,7 @@ function leaveRoom(){ try{ localStorage.removeItem('mahalle_room'); localStorage
 /* açılışta: sen yokken geçen süre (en fazla 8 saat) */
 (function catchUp(){
   dayTick();
+  if(S.cityLv==null) S.cityLv=cityLv();
   if(!S.mkt) newMarket(false);
   const away=Math.min(480,Math.floor((Date.now()-S.last)/60000));
   if(S.firstRun){ S.firstRun=false; addLog('Mahalleye taşındın. Bakkalın seni bekliyor!'); }

@@ -201,6 +201,7 @@ details.fold>.card,details.fold>div{padding-top:0}
       <div class="seg" role="group" aria-label="Test hızı" id="speedSeg">
         <button data-sp="1" aria-pressed="true">Normal</button><button data-sp="10" aria-pressed="false">10×</button><button data-sp="60" aria-pressed="false">60×</button>
       </div>
+      <button class="btn gold" id="fillPop">Test: nüfusu 20 yap</button>
       <button class="btn ghost" id="resetBtn">Baştan başla</button>
     </div></details>
   </section>
@@ -1086,6 +1087,7 @@ $('renameBtn').onclick=()=>{
   $('nameOk').onclick=()=>{ const v=$('nameIn').value.trim(); if(v.length<2){ toast('En az 2 harf'); return; } S.shopName=v; addLog('Tabelan değişti: '+v); save(); $('sheet').classList.remove('on'); render(); };
   $('sheet').classList.add('on');
 };
+$('fillPop').onclick=()=>{ let n=0; S.units.forEach((u,k)=>{ if(!u.occ&&!u.own){ const used=S.units.map(x=>x.nm); const pool=FAMS.filter(f=>!used.includes(f)); u.occ=true; u.own='npc'; u.nm=pool[0]||('Aile '+(k+1)); n++; } }); recount(); addLog(`🚚 ${n} aile birden taşındı! Nüfus ${S.pop}.`); if(typeof M3!=='undefined') M3.key=''; save(); render(); toast('Nüfus '+S.pop+' oldu'); };
 $('resetBtn').onclick=()=>{ S=fresh(); prepUnits(S); prep(S); S.firstRun=false; S.day=null; dayTick(); addLog('Mahalleye taşındın. Bakkalın seni bekliyor!'); save(); lastMapKey=''; render(); toast('Oyun sıfırlandı'); };
 
 /* ================== GÜN, KİRA, GÖREV ================== */

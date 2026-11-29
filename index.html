@@ -309,7 +309,7 @@ function BLK(b){ if(b<4) return [[16,20,1],[204,20,1],[16,462,-1],[204,462,-1]][
 const nBlocks=()=>Math.ceil(S.units.length/5)+(S.build?1:0);
 const unitName=k=>BL[k/5|0]+' Blok '+(k%5+1);
 function resName(k){ if(k===0) return 'Sen'; if(ownMe(k)){ const f=S.flats[k]; return f&&f.ten?f.ten+' (kiracın)':'Boş · senin'; } return (S.units[k]&&S.units[k].nm)||RESIDENTS[k]; }
-function unitColor(k){ return k===0?'#D2553A':k===1?'#2F7D78':k===4?'#C2548E':ownMe(k)?'#E0A33A':null; }
+function unitColor(k){ if(S.units[k]&&S.units[k].own==='other') return '#3C7DBF'; if(NET.on) return ownMe(k)?'#E0A33A':null; return k===0?'#D2553A':k===1?'#2F7D78':k===4?'#C2548E':ownMe(k)?'#E0A33A':null; }
 const fairRent=()=>50+10*Object.keys(S.done).length;
 const flatPrice=()=>1200+80*S.pop;
 function addFamilies(n){ for(let k=0;k<S.units.length&&n>0;k++){ const u=S.units[k]; if(!u.occ&&!u.own){ u.occ=true; u.own='npc'; n--; } } recount(); }
@@ -342,6 +342,7 @@ function cityStats(){
   return {c,f:[['🛒','Hizmet',hizmet],['🏷️','Fiyatlar',fiyat],['🌳','Konfor',konfor],['🏠','Kiralar',kira],['👥','Kalabalık',kalab]],voice,free:S.units.filter(u=>!u.occ&&!u.own).length};
 }
 function cityMinute(live){
+  if(NET.on&&!NET.isHost()) return;
   if(S.build&&(S.min||0)>=S.build.start+S.build.dur){ const b=S.build.b; for(let i=0;i<5;i++) S.units.push({occ:false,own:null}); S.build=null; addLog(`🏢 ${BL[b]} Blok tamamlandı! 5 yeni daire boş, aileler taşınabilir.`); if(live){ toast(BL[b]+' Blok bitti!'); if(typeof M3!=='undefined'){ const [bx,by]=BLK(b); M3.cele={x:bx+85,z:by+59,t0:performance.now()}; } } if(typeof M3!=='undefined') M3.key=''; }
   if((S.min||0)%10) return; const st=cityStats(), c=st.c;
   if(!st.free&&!S.build&&c>=50&&S.units.length<5*BL.length){ const b=S.units.length/5; S.build={b,start:S.min||0,dur:120}; addLog(`🏗️ Evler doldu ama talep yüksek! Yeni apartman inşaatı başladı: ${BL[b]} Blok`); if(live) toast('Yeni apartman yapılıyor: '+BL[b]+' Blok'); if(typeof M3!=='undefined') M3.key=''; }
@@ -355,7 +356,7 @@ function cityMinute(live){
 }
 function flatMinute(live){
   cityMinute(live);
-  S.min=(S.min||0)+1; if(!S.mkt||S.min>=S.mkt.until) newMarket(live);
+  S.min=(S.min||0)+1; if((!NET.on||NET.isHost())&&(!S.mkt||S.min>=S.mkt.until)) newMarket(live);
   for(const [k,f] of Object.entries(S.flats)){
     if(f.ten){ S.rentBox=(S.rentBox||0)+f.kira/1440;
       if(!f.req&&Math.random()<.45/1440){ f.req=Object.assign({},REQS[Math.floor(Math.random()*REQS.length)]); addLog(`${f.ten}: "${f.req.t}", tamir ister misin?`); } }
@@ -1167,7 +1168,29 @@ NET.start=()=>{
   NET.ref('shared').on('value',s=>NET.apply(s.val()));
   NET.ref('log').limitToLast(40).on('value',s=>{ const v=s.val()||{}; NET.rlog=Object.values(v).filter(x=>x&&x.ts); });
   const me=NET.ref('players/'+NET.uid); me.update(NET.me()); me.child('seen').onDisconnect().set(firebase.database.ServerValue.TIMESTAMP);
-  setInterval(NET.tick,5000);
+  setInterval(NET.tick,3000);
+  NET.ref('shared/city').on('value',s=>NET.applyCity(s.val()));
+};
+NET.cityHash='';
+NET.pushCity=()=>{
+  const up={}, host=NET.isHost();
+  S.units.forEach((u,k)=>{ if(u.own==='me') { up['units/'+k]={o:u.occ?1:0,nm:(S.flats[k]&&S.flats[k].ten)||'',ow:NET.uid}; }
+    else if(host&&u.own!=='other') up['units/'+k]={o:u.occ?1:0,nm:u.nm||'',ow:''}; });
+  if(host){ up.n=S.units.length; up.min=S.min||0; up.build=S.build||null; up.mkt=S.mkt||null; }
+  const h=JSON.stringify(up); if(h===NET.cityHash) return; NET.cityHash=h;
+  NET.ref('shared/city').update(up);
+};
+NET.applyCity=c=>{
+  if(!c) { if(NET.isHost()) NET.pushCity(); return; }
+  const host=NET.isHost(), R=[]; for(const k in (c.units||{})) R[+k]=c.units[k]; const n=Math.max(c.n||0,R.length);
+  if(!host) while(S.units.length<n) S.units.push({occ:false,own:null});
+  R.forEach((r,k)=>{ if(!r) return; const u=S.units[k]; if(!u) return;
+    if(r.ow&&r.ow!==NET.uid){ u.own='other'; u.occ=!!r.o; u.nm=r.nm||'Komşunun kiracısı'; }
+    else if(r.ow===NET.uid){ if(u.own!=='me'){ u.own='me'; } }
+    else if(!host){ if(u.own!=='me'){ u.occ=!!r.o; u.own=r.o?'npc':null; u.nm=r.nm||null; } }
+    else if(u.own==='other'){ u.own=null; u.occ=false; } });
+  if(!host){ const off=(S.min||0)-(c.min||0); S.build=c.build?Object.assign({},c.build,{start:c.build.start+off}):null; if(c.mkt) S.mkt=Object.assign({},c.mkt,{until:c.mkt.until+off}); }
+  recount(); if(typeof M3!=='undefined') M3.key='';
 };
 NET.apply=sh=>{
   if(!sh) return; const old=NET.shared; NET.shared=sh;
@@ -1181,6 +1204,7 @@ NET.apply=sh=>{
   if(typeof M3!=='undefined') M3.key='';
 };
 NET.tick=()=>{
+  NET.pushCity();
   if(NET.pend>0.5){ const x=NET.pend; NET.pend=0; NET.ref('shared/kasa').transaction(v=>(v||0)+x); }
   NET.ref('players/'+NET.uid).update(NET.me());
   NET.check();
@@ -1221,7 +1245,7 @@ function lobby(){
     try{ $('lCreate').disabled=$('lJoin').disabled=true; const slot=await NET.join(code,name,type,create);
       try{ localStorage.setItem('mahalle_name',name); localStorage.setItem('mahalle_room',code); }catch(e){}
       const key='mahalle_r_'+code; let st=null; try{ st=JSON.parse(localStorage.getItem(key)||'null'); }catch(e){}
-      if(!st){ st=fresh(); prepUnits(st); st.shops=[{type,slot,name:name+' '+TYPES[type].ad,lv:1,shelves:[0,1,2,3].map(i=>{ const L=PRODUCTS.filter(p=>p.tur===type); return i<2?{p:L[i].id,stok:12,fiyat:L[i].p0}:{p:null,stok:0,fiyat:0}; })}]; st.firstRun=false; st.log=[]; st.cash=800; }
+      if(!st){ st=fresh(); prepUnits(st); st.flats={}; st.units[0]={occ:true,own:'npc',nm:'Muhtar Rıza Bey'}; st.units[3]={occ:true,own:'npc',nm:'Emre'}; st.shops=[{type,slot,name:name+' '+TYPES[type].ad,lv:1,shelves:[0,1,2,3].map(i=>{ const L=PRODUCTS.filter(p=>p.tur===type); return i<2?{p:L[i].id,stok:12,fiyat:L[i].p0}:{p:null,stok:0,fiyat:0}; })}]; st.firstRun=false; st.log=[]; st.cash=800; }
       st.room=code; st.name=name; localStorage.setItem(key,JSON.stringify(st)); if(create) localStorage.setItem('mahalle_new','1'); location.reload();
     }catch(e){ err.textContent=e.message||'Bağlanılamadı.'; $('lCreate').disabled=$('lJoin').disabled=false; } };
   $('lCreate').onclick=()=>go2(true); $('lJoin').onclick=()=>go2(false);

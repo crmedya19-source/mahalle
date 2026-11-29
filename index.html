@@ -114,6 +114,14 @@ input[type=text]{min-height:44px;border-radius:12px;border:1.5px solid var(--lin
 .m3card[hidden]{display:none}.m3card b{font-size:14.5px;padding-right:26px}.m3card .x{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;background:transparent;color:var(--ink2);font:900 20px Nunito,sans-serif}
 .m3hint[hidden]{display:none}
 [hidden]{display:none!important}
+details.fold{background:var(--card);border-radius:16px}
+details.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;min-height:52px;font-weight:900;font-size:14.5px;cursor:pointer}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:'›';font-size:20px;color:var(--ink2);transform:rotate(90deg);transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(-90deg)}
+.sm2{margin-left:auto;font-size:12px;color:var(--ink2);font-weight:800;text-align:right}
+.sm2.hot{color:#D2553A}
+details.fold>.card,details.fold>div{padding-top:0}
 </style>
 </head>
 <body>
@@ -131,7 +139,6 @@ input[type=text]{min-height:44px;border-radius:12px;border:1.5px solid var(--lin
   <!-- MAHALLE -->
   <section class="view on" id="v-mahalle">
     <button class="mini" id="hero" data-go="dukkan"></button>
-    <div class="seg" role="group" aria-label="Harita görünümü" id="viewSeg"><button data-v3="1" aria-pressed="true">3D</button><button data-v3="0" aria-pressed="false">Üstten kroki</button></div>
     <div id="map" aria-label="Mahalle haritası"></div>
     <div class="card dark" id="voteCard" style="display:none"></div>
     <button class="card pcard" data-go="proje" id="projCard">
@@ -150,22 +157,16 @@ input[type=text]{min-height:44px;border-radius:12px;border:1.5px solid var(--lin
     <div class="row"><div><span class="k" id="shopSub">Bakkal · Açık</span><h1 id="shopName">Senin Bakkalın</h1></div><button class="btn ghost" id="renameBtn" style="min-height:40px;font-size:12.5px">Adını değiştir</button></div>
     <div class="seg" id="shopTabs" role="group" aria-label="Dükkânların" hidden></div>
     <div class="card dark" id="awayCard">
-      <span class="k" id="awayTitle">Kasa</span>
-      <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-        <div><small>Satış</small><div style="font-size:17px;font-weight:900" id="sGross">₺0</div></div>
-        <div><small>Vergi %15</small><div style="font-size:17px;font-weight:900" id="sTax">₺0</div></div>
-        <div><small>Net</small><div style="font-size:17px;font-weight:900;color:#E0A33A" id="sNet">₺0</div></div>
-      </div>
-      <small id="sInfo"></small>
-      <button class="btn gold" id="collectBtn">Kasayı boşalt</button>
+      <div class="row"><div><span class="k" id="awayTitle">Kasa</span><div id="sNet" style="font-size:30px;font-weight:900;color:#E0A33A;line-height:1.1">+₺0</div></div><button class="btn gold" id="collectBtn">Kasayı topla</button></div>
+      <small id="sInfo"></small><span id="sGross" hidden></span><span id="sTax" hidden></span>
     </div>
-    <div class="card" id="questCard"></div>
-    <div class="card" id="wantCard" hidden></div>
-    <div class="card" id="mktCard"></div>
-    <div class="card" id="upCard"></div>
-    <div class="row"><h2 id="shelfTitle">Rafların</h2><small>Rafa dokun: mal al, fiyat koy</small></div>
+    <div class="row"><h2 id="shelfTitle">Rafların</h2><small>Dokun: mal al, fiyat koy</small></div>
     <div class="grid2" id="shelves"></div>
     <small id="tip" style="text-align:center"></small>
+    <details class="fold" data-f="q"><summary>🎯 Günlük görevler<span class="sm2" id="sumQ"></span></summary><div class="card" id="questCard"></div></details>
+    <details class="fold" data-f="w" id="foldW" hidden><summary>🙋 Müşteriler soruyor<span class="sm2" id="sumW"></span></summary><div class="card" id="wantCard"></div></details>
+    <details class="fold" data-f="m"><summary>📈 Piyasa<span class="sm2" id="sumM"></span></summary><div class="card" id="mktCard"></div></details>
+    <details class="fold" data-f="u"><summary>⬆️ Dükkânı büyüt<span class="sm2" id="sumU"></span></summary><div class="card" id="upCard"></div></details>
   </section>
   <!-- PROJELER -->
   <section class="view" id="v-proje">
@@ -179,11 +180,12 @@ input[type=text]{min-height:44px;border-radius:12px;border:1.5px solid var(--lin
   </section>
   <!-- KOMŞULAR -->
   <section class="view" id="v-komsu">
-    <h1>Evler ve komşular</h1>
+    <h1>Evler</h1>
+    <div id="roomTop"></div>
     <div id="flatList" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div id="nbList" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div class="card">
-      <h2>Ayarlar</h2>
+    <details class="fold" data-f="nb"><summary>👥 Komşular<span class="sm2" id="sumNb"></span></summary><div id="nbList" style="display:flex;flex-direction:column;gap:8px;padding:0 6px 8px"></div></details>
+    <details class="fold" data-f="set"><summary>⚙️ Ayarlar</summary><div class="card">
+          <div class="seg" role="group" aria-label="Harita görünümü" id="viewSeg"><button data-v3="1" aria-pressed="true">3D</button><button data-v3="0" aria-pressed="false">Üstten kroki</button></div>
       <div id="roomBox"></div>
       <small>Test için zamanı hızlandır: satışlar ve oylama süresi hızlanır. Gece-gündüz telefon saatine göre kalır.</small>
       <b style="font-size:13px">Gece / gündüz</b>
@@ -197,7 +199,7 @@ input[type=text]{min-height:44px;border-radius:12px;border:1.5px solid var(--lin
         <button data-sp="1" aria-pressed="true">Normal</button><button data-sp="10" aria-pressed="false">10×</button><button data-sp="60" aria-pressed="false">60×</button>
       </div>
       <button class="btn ghost" id="resetBtn">Baştan başla</button>
-    </div>
+    </div></details>
   </section>
 </main>
 </div>
@@ -428,6 +430,7 @@ function bubble(t){
   b.style.left=(rc.left+rc.width/2-24+Math.random()*16)+'px'; b.style.top=(rc.top+window.scrollY-4)+'px';
   document.body.appendChild(b); setTimeout(()=>b.remove(),1500);
 }
+const FOLD={}; document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.dataset&&d.dataset.f) FOLD[d.dataset.f]=d.open; },true);
 let logAll=false, lastMapKey='';
 function pal(n){ return n?{ground:'#18202C',road:'#2A3140',side:'#353D4D',lane:'#5E6675',roof:'#2A3243',roofS:'#46506A',unit:'#3A4356',win:'#FFD36B',txt:'#F2EFE8',txt2:'#AEB4C0',shop:'#262E3D',park:'#21382B',tree:'#2F4A3A'}
   :{ground:'#E5EED8',road:'#A8A49D',side:'#E8E1D4',lane:'#F7F4EE',roof:'#FFFFFF',roofS:'#CFC4B3',unit:'#EDE4D3',win:'#9EC3D3',txt:'#2B2722',txt2:'#6B6358',shop:'#FFFFFF',park:'#BCDCA0',tree:'#7FB069'}; }
@@ -880,12 +883,12 @@ function render(){
   // log
   $('moreLog').hidden=(S.log.length+(NET.on?NET.rlog.length:0))<=4;
   const FEED=S.log.map(l=>({ts:l.ts||0,t:l.t,x:l.x})).concat(NET.on?NET.rlog.filter(r=>r.uid!==NET.uid).map(r=>({ts:r.ts,t:hhmm(r.ts),x:'👤 '+r.name+' '+r.x})):[]).sort((a,b)=>b.ts-a.ts);
-  $('log').innerHTML=FEED.length?FEED.slice(0,logAll?40:4).map(l=>`<div><time>${l.t}</time><span>${esc(l.x)}</span></div>`).join(''):'<small>Henüz bir şey olmadı. Dükkânına git, rafları doldur.</small>';
+  $('log').innerHTML=FEED.length?FEED.slice(0,logAll?40:3).map(l=>`<div><time>${l.t}</time><span>${esc(l.x)}</span></div>`).join(''):'<small>Henüz bir şey olmadı. Dükkânına git, rafları doldur.</small>';
   const hf=hourFactor(h); $('custNow').textContent=hf>=.8?'Sokaklar kalabalık':hf>.1?'Sakin':'Herkes uyuyor';
   // dükkân
   $('shopName').textContent=S.shopName;
   { const E=eventsNow(), M=S.mkt?Object.entries(S.mkt.items):[], left=S.mkt?Math.max(0,S.mkt.until-(S.min||0)):0;
-    $('mktCard').innerHTML=`<div class="row"><h2>Piyasa</h2><small>${M.length?'Toptancı haberi '+Math.ceil(left/60)+' sa daha geçerli':''}</small></div>`+
+    $('mktCard').innerHTML=`<small>${M.length?'Toptancı haberi '+Math.ceil(left/60)+' saat daha geçerli':''}</small>`+
       M.map(([k,v])=>`<div class="row" style="justify-content:flex-start;gap:10px"><span class="sw" style="background:${PMAP[k].renk}"></span><b style="flex:1;font-size:13.5px">${PMAP[k].ad}</b><span class="tag" style="${v.k==='zam'?'background:#F6DDD6;color:#B23A22':'background:#DCEFE9;color:#2F7D78'}">${v.k==='zam'?'📈 Zam · toptan '+tl(PMAP[k].toptan):'📉 İndirim · toptan '+tl(PMAP[k].toptan)}</span></div>`).join('')+
       (E.length?`<small style="margin-top:4px"><b style="color:var(--ink)">Bugün mahallede:</b> ${E.map(e=>`${e.emo} ${e.ad} (${Object.entries(e.m).filter(([k,v])=>v>1&&PRODUCTS.some(p=>p.id===k&&p.tur===curShop().type)).map(([k])=>PMAP[k].ad.toLocaleLowerCase('tr')).join(', ')||'senin ürünlerini etkilemiyor'})`).join(' · ')}</small>`:'<small>Bugün özel bir gün yok.</small>'); }
   { const sh=curShop(), lv=lvOf(sh), T=TYPES[sh.type], nx=LV[lv]; const uc=$('upCard');
@@ -895,17 +898,20 @@ function render(){
       $('upBtn').onclick=()=>{ if(lock){ toast('Önce mahalle büyümeli: nüfus '+nx.pop); return; } if(S.cash<nx.cost){ toast('Yeterli paran yok: '+tl(nx.cost)); return; }
         S.cash-=nx.cost; sh.lv=lv+1; if(sh.name.startsWith('Senin ')) sh.name=({'Market':'Senin Marketin','Süpermarket':'Senin Süpermarketin','Kafe & Pastane':'Senin Kafe & Pastanen','Kafe Zinciri':'Senin Kafe Zincirin','Büyük Eczane':'Senin Büyük Eczanen','Sağlık Merkezi':'Senin Sağlık Merkezin'})[T.lv[lv]]||sh.name; addLog(`🎉 Dükkânın büyüdü: ${T.lv[lv]}!`); if(NET.on) NET.push(`dükkânını büyüttü: ${T.lv[lv]} ⭐`); toast(T.lv[lv]+' oldun!'); M3.key=''; save(); render(); }; } }
   { const tb=$('shopTabs'); tb.hidden=S.shops.length<2; if(S.shops.length>1){ tb.innerHTML=S.shops.map((x,i)=>`<button data-shop="${i}" aria-pressed="${i===S.cur}">${TYPES[x.type].emo} ${TYPES[x.type].ad}</button>`).join(''); tb.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{ S.cur=+b.dataset.shop; save(); render(); }); } }
-  if(S.day){ const Q=S.day.quests; $('questCard').innerHTML=`<div class="row"><h2>Bugünün görevleri</h2><small>${S.day.claimed.length}/3</small></div>`+Q.map((q,i)=>{ const pr=Math.min(q.n,questProg(q)), done=pr>=q.n, cl=S.day.claimed.includes(i);
+  if(S.day){ const Q=S.day.quests; $('questCard').innerHTML=``+Q.map((q,i)=>{ const pr=Math.min(q.n,questProg(q)), done=pr>=q.n, cl=S.day.claimed.includes(i);
       return `<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:13.5px;${cl?'text-decoration:line-through;opacity:.55':''}">${questText(q)}</b><div class="bar" style="margin-top:4px"><i style="width:${pr/q.n*100}%;background:${done?'#2F7D78':'#E0A33A'}"></i></div><small>${q.k==='net'?tl(pr)+' / '+tl(q.n):pr+' / '+q.n} · ödül ${tl(q.odul)}</small></div>${cl?'<span class="tag">Alındı</span>':`<button class="btn ${done?'gold':'ghost'}" data-q="${i}" style="min-height:40px;font-size:12.5px" ${done?'':'disabled'}>Al</button>`}</div>`; }).join('');
     $('questCard').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>claimQuest(+b.dataset.q)); }
-  { const W=Object.entries(S.wants).filter(([k])=>PMAP[k]&&PMAP[k].tur===curShop().type&&!S.shelves.some(x=>x.p===k&&x.stok>0)).sort((a,b)=>b[1]-a[1]).slice(0,3), wc=$('wantCard'); wc.hidden=!W.length;
-    if(W.length) wc.innerHTML=`<div class="row"><h2>Müşteriler soruyor</h2><small>Rafına koy, satış kaçmasın</small></div>`+W.map(([k,n])=>`<div class="row" style="justify-content:flex-start;gap:10px"><span class="sw" style="background:${PMAP[k].renk}"></span><b style="flex:1;font-size:13.5px">${PMAP[k].ad}</b><span class="tag">${n} kez soruldu</span></div>`).join(''); }
+  { const W=Object.entries(S.wants).filter(([k])=>PMAP[k]&&PMAP[k].tur===curShop().type&&!S.shelves.some(x=>x.p===k&&x.stok>0)).sort((a,b)=>b[1]-a[1]).slice(0,3), wc=$('wantCard'); $('foldW').hidden=!W.length; $('sumW').textContent=W.length?W.map(([k])=>PMAP[k].ad).slice(0,2).join(', '):'';
+    if(W.length) wc.innerHTML=`<small>Bu ürünler rafında yok ya da bitti. Koyarsan satış kaçmaz.</small>`+W.map(([k,n])=>`<div class="row" style="justify-content:flex-start;gap:10px"><span class="sw" style="background:${PMAP[k].renk}"></span><b style="flex:1;font-size:13.5px">${PMAP[k].ad}</b><span class="tag">${n} kez soruldu</span></div>`).join(''); }
   $('shopSub').textContent=`${TYPES[curShop().type].lv[lvOf(curShop())-1]} · ${hf>.1?'Açık':'Kapalı (gece)'}`;
   const T=S.till; const net=T.gross-T.tax;
   const mins=Math.round((Date.now()-T.since)/60000);
   $('awayTitle').textContent=`Kasa · son ${mins<60?mins+' dk':Math.floor(mins/60)+' sa '+(mins%60)+' dk'}`;
   $('sGross').textContent=tl(T.gross); $('sTax').textContent='−'+tl(T.tax); $('sNet').textContent='+'+tl(net);
-  $('sInfo').textContent=`${T.cust} müşteri uğradı · ${T.sold} ürün satıldı${T.lost?` · ${T.lost} kişi aradığını bulamadı`:''}`;
+  $('sInfo').textContent=`${T.cust} müşteri · ${T.sold} satış · ${tl(T.tax)} vergi mahalleye gitti`;
+  if(S.day){ const ready=S.day.quests.filter((q,i)=>!S.day.claimed.includes(i)&&questProg(q)>=q.n).length; const e=$('sumQ'); e.textContent=ready?ready+' ödül hazır 🎁':S.day.claimed.length+'/3 bitti'; e.classList.toggle('hot',!!ready); }
+  { const M=S.mkt?Object.entries(S.mkt.items):[], z=M.find(([,v])=>v.k==='ind'); $('sumM').textContent=z?PMAP[z[0]].ad+' indirimde':''; }
+  { const sh=curShop(), lv=lvOf(sh), nx=LV[lv], e=$('sumU'); e.textContent=nx?TYPES[sh.type].lv[lv]+' · '+tl(nx.cost):'En üst seviye ⭐'; e.classList.toggle('hot',!!(nx&&S.pop>=nx.pop&&S.cash>=nx.cost)); }
   $('collectBtn').disabled=net<1;
   const lowAny=S.shelves.some(s=>s.p&&s.stok<=3);
   const qReady=S.day&&S.day.quests.some((q,i)=>!S.day.claimed.includes(i)&&questProg(q)>=q.n);
@@ -918,9 +924,9 @@ function render(){
     const pt=r<=1?'Uygun fiyat':r<1.2?'Biraz pahalı':'Çok pahalı';
     return `<button class="shelf${low?' low':''}" data-sh="${i}">
       <div class="row" style="justify-content:flex-start;gap:8px"><span class="sw" style="background:${P.renk}"></span><b style="font-size:14.5px">${P.ad}</b></div>
-      <div><div class="pr"><span>Stok</span><span>${sh.stok}/${capNow()}</span></div><div class="bar" style="margin-top:3px"><i style="width:${sh.stok/capNow()*100}%;background:${low?'#D2553A':'#2F7D78'}"></i></div></div>
-      <div class="pr"><span>Satış</span><b>${tl(sh.fiyat)}</b></div>
-      <div class="pr"><span>${low?'<span style="color:#D2553A">Stok azaldı</span>':pt}</span><span>Piyasa ${tl(P.piyasa)}</span></div>
+      <div class="bar"><i style="width:${sh.stok/capNow()*100}%;background:${low?'#D2553A':'#2F7D78'}"></i></div>
+      <div class="pr"><span>${sh.stok} adet</span><b style="font-size:17px">${tl(sh.fiyat)}</b></div>
+      ${low?'<small style="color:#D2553A;font-weight:800">Stok bitiyor!</small>':r>1.2?'<small style="color:#D2553A;font-weight:800">Pahalı, satmıyor</small>':''}
     </button>`;}).join('')+(S.shelves.length<LV[lvOf(curShop())-1].raf?`<button class="shelf empty" data-newshelf="1" style="min-height:150px"><b>+ Yeni raf</b><small>${tl(nextShelfCost)}</small></button>`:'');
   $('shelves').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>openShelf(+b.dataset.sh));
   const ns=$('shelves').querySelector('[data-newshelf]'); if(ns) ns.onclick=()=>{ if(S.cash<nextShelfCost){ toast('Yeterli paran yok: '+tl(nextShelfCost)); return; } S.cash-=nextShelfCost; S.shelves.push({p:null,stok:0,fiyat:0}); addLog('Dükkânına yeni bir raf ekledin.'); save(); render(); };
@@ -934,7 +940,7 @@ function render(){
       <small>${P.vote?(ch?'Kazanan: '+ch+' · '+P.vote.find(v=>v.id===S.choice[P.id]).etki:'Oylamayla seçilecek: '+P.vote.map(v=>v.ad).join(' mı, ')+' mı?'):P.etki} · Nüfus +${P.pop}</small>
       ${st==='cur'?`<div class="bar"><i style="width:${Math.min(100,S.kasa/P.bedel*100)}%"></i></div><small>${tl(Math.min(S.kasa,P.bedel))} / ${tl(P.bedel)}</small>`:''}
     </div>`;}).join('');
-  { const rb=$('roomBox'); if(rb){ rb.innerHTML=NET.on?`<div class="row" style="background:var(--track);border-radius:12px;padding:10px 12px"><div><small>Mahalle kodu</small><div style="font-size:22px;font-weight:900;letter-spacing:.15em">${NET.code}</div><small>${Object.keys(NET.players).length} oyuncu</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn gold" id="rCopy" style="min-height:40px">Kodu kopyala</button><button class="btn ghost" id="rLeave" style="min-height:40px">Çık</button></div></div>`:(NET.ok?`<button class="btn" id="rOpen">Arkadaşınla oyna</button>`:'');
+  { const rb=NET.on?$('roomTop'):$('roomBox'); if(NET.on) $('roomBox').innerHTML=''; else $('roomTop').innerHTML=''; if(rb){ rb.innerHTML=NET.on?`<div class="row" style="background:var(--track);border-radius:12px;padding:10px 12px"><div><small>Mahalle kodu</small><div style="font-size:22px;font-weight:900;letter-spacing:.15em">${NET.code}</div><small>${Object.keys(NET.players).length} oyuncu</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn gold" id="rCopy" style="min-height:40px">Kodu kopyala</button><button class="btn ghost" id="rLeave" style="min-height:40px">Çık</button></div></div>`:(NET.ok?`<button class="btn" id="rOpen">Arkadaşınla oyna</button>`:'');
     const c=$('rCopy'); if(c) c.onclick=()=>{ navigator.clipboard&&navigator.clipboard.writeText(NET.code).then(()=>toast('Kod kopyalandı'),()=>toast('Kod: '+NET.code)); };
     const l=$('rLeave'); if(l) l.onclick=leaveRoom; const o=$('rOpen'); if(o) o.onclick=lobby; } }
   // evler
@@ -948,10 +954,10 @@ function render(){
         ${f.req?`<div class="row" style="background:var(--track);border-radius:10px;padding:8px 10px"><small style="color:var(--ink)">🔧 ${f.req.t}</small><button class="btn gold" data-fix="${k}" style="min-height:40px;font-size:12.5px">Tamir et · ${tl(f.req.c)}</button></div>`:''}`
         :f.arrive?`<small>İlan verildi, yeni kiracı birazdan taşınacak.</small>`:`<small>Daire boş. İlan ver, kiracı gelsin; nüfus da artsın.</small><button class="btn" data-ad="${k}">İlan ver · ${tl(50)}</button>`)+`</div>`); }
     const forSale=[]; for(let k=0;k<20;k++) if(!S.units[k].occ&&!S.units[k].own) forSale.push(k);
-    H.push(`<div class="sec">Satılık daireler · ${forSale.length}</div>`);
+    H.push(`<details class="fold" data-f="sale" ${FOLD.sale?'open':''}><summary>🏷️ Daire satın al<span class="sm2">${forSale.length} satılık · ${tl(flatPrice())}</span></summary>`);
     if(forSale.length) H.push(`<div class="card"><small>Daire al, kiraya ver: her gün kira gelir, her kiracı nüfusu 1 artırır.</small>${forSale.slice(0,4).map(k=>`<div class="row"><b style="font-size:13.5px">🏢 ${unitName(k)}</b><button class="btn ${S.cash>=flatPrice()?'':'ghost'}" data-buy="${k}" style="min-height:40px;font-size:12.5px">Satın al · ${tl(flatPrice())}</button></div>`).join('')}${forSale.length>4?`<small>+${forSale.length-4} daire daha</small>`:''}</div>`);
     else H.push(`<div class="card"><small>Satılık daire kalmadı. 2. etap yakında!</small></div>`);
-    H.push(`<div class="sec">Komşular</div>`);
+    H.push(`</details>`);
     $('flatList').innerHTML=H.join('');
     const FL=$('flatList');
     const rc=FL.querySelector('#rentCollect'); if(rc) rc.onclick=()=>{ const v=Math.floor(S.rentBox); S.cash+=v; S.rentBox-=v; addLog(`Kiraları topladın: +${tl(v)}`); toast('+'+tl(v)+' kira'); save(); render(); };
@@ -962,6 +968,7 @@ function render(){
     $('dotHome').hidden=!((S.rentBox||0)>=50||F.some(([,f])=>f.req));
   }
   // komşular
+  $('sumNb').textContent=S.pop+' kişi'+(NET.on?' · '+Object.keys(NET.players).length+' oyuncu':'');
   $('nbList').innerHTML=`<div class="card"><h2>Sakinler · ${S.pop}/20 daire dolu</h2><div class="dots">${Array.from({length:20},(_,i)=>`<i style="${occ(i)?'background:'+(unitColor(i)||'#9A948A'):''}"></i>`).join('')}</div>${Array.from({length:20},(_,k)=>k).filter(occ).map(k=>`<div class="row" style="justify-content:flex-start;gap:10px;min-height:32px"><span class="tag">${unitName(k)}</span><b style="font-size:13.5px">${esc(resName(k))}</b></div>`).join('')}<small>Prototipte sakinler sanal. Gerçek oyunda daireleri arkadaşların alacak.</small></div>`+NEIGHBORS.map(n=>`<div class="card"><div class="row" style="justify-content:flex-start;gap:10px"><span class="sw" style="background:${n.renk}"></span><div><b style="font-size:14.5px">${n.ad}</b><br><small>${n.kisi} · ${n.tur}</small></div></div><small>Prototipte komşular bilgisayar tarafından işletiliyor. Gerçek sürümde kuzenin kendi telefonundan bu dükkânı işletecek.</small></div>`).join('');
 }
 
@@ -1148,13 +1155,19 @@ function lobby(){
     try{ $('lCreate').disabled=$('lJoin').disabled=true; const slot=await NET.join(code,name,type,create);
       try{ localStorage.setItem('mahalle_name',name); localStorage.setItem('mahalle_room',code); }catch(e){}
       const key='mahalle_r_'+code; let st=null; try{ st=JSON.parse(localStorage.getItem(key)||'null'); }catch(e){}
-      if(!st){ st=fresh(); prepUnits(st); st.shops=[{type,slot,name:name+' '+TYPES[type].ad,lv:1,shelves:[0,1,2,3].map(()=>({p:null,stok:0,fiyat:0}))}]; st.firstRun=false; st.log=[]; st.cash=800; }
-      st.room=code; st.name=name; localStorage.setItem(key,JSON.stringify(st)); location.reload();
+      if(!st){ st=fresh(); prepUnits(st); st.shops=[{type,slot,name:name+' '+TYPES[type].ad,lv:1,shelves:[0,1,2,3].map(i=>{ const L=PRODUCTS.filter(p=>p.tur===type); return i<2?{p:L[i].id,stok:12,fiyat:L[i].p0}:{p:null,stok:0,fiyat:0}; })}]; st.firstRun=false; st.log=[]; st.cash=800; }
+      st.room=code; st.name=name; localStorage.setItem(key,JSON.stringify(st)); if(create) localStorage.setItem('mahalle_new','1'); location.reload();
     }catch(e){ err.textContent=e.message||'Bağlanılamadı.'; $('lCreate').disabled=$('lJoin').disabled=false; } };
   $('lCreate').onclick=()=>go2(true); $('lJoin').onclick=()=>go2(false);
   $('lSolo').onclick=()=>{ try{ localStorage.setItem('mahalle_solo','1'); }catch(e){} $('sheet').classList.remove('on'); };
   $('sheet').classList.add('on');
 }
+function shareCode(){ const box=$('sheetBox');
+  box.innerHTML=`<h2 id="shTitle">Mahallen kuruldu! 🎉</h2><small>Arkadaşına bu kodu gönder. Aynı linki açıp kodu yazınca senin mahallene katılacak.</small>
+    <div style="font-size:44px;font-weight:900;letter-spacing:.2em;text-align:center;padding:10px 0">${NET.code}</div>
+    <button class="btn gold" id="scCopy">Kodu kopyala</button><button class="btn ghost" id="scOk">Tamam, oyuna geç</button>`;
+  $('scCopy').onclick=()=>{ const t='Mahalle oyununa gel! https://crmedya19-source.github.io/mahalle/  Kod: '+NET.code; if(navigator.share) navigator.share({text:t}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('Kopyalandı')); };
+  $('scOk').onclick=()=>$('sheet').classList.remove('on'); $('sheet').classList.add('on'); }
 function leaveRoom(){ try{ localStorage.removeItem('mahalle_room'); localStorage.removeItem('mahalle_solo'); }catch(e){} location.reload(); }
 
 /* ================== DÖNGÜ ================== */
@@ -1180,7 +1193,7 @@ setInterval(()=>{
 },1000);
 render();
 (async()=>{ const ok=await NET.init(); if(!ok){ if(ROOM){ toast('Sunucuya bağlanılamadı, tek kişilik oynuyorsun'); } return; }
-  if(ROOM&&S.room===ROOM){ NET.code=ROOM; NET.name=S.name; try{ const me=(await NET.ref('players/'+NET.uid).get()).val(); if(!me){ await NET.join(ROOM,S.name,S.shops[0].type,false); } NET.start(); $('viewSeg').hidden=true; S.v3=true; render(); }catch(e){ toast(e.message); } }
+  if(ROOM&&S.room===ROOM){ NET.code=ROOM; NET.name=S.name; try{ const me=(await NET.ref('players/'+NET.uid).get()).val(); if(!me){ await NET.join(ROOM,S.name,S.shops[0].type,false); } NET.start(); $('viewSeg').hidden=true; S.v3=true; render(); let nw=null; try{ nw=localStorage.getItem('mahalle_new'); localStorage.removeItem('mahalle_new'); }catch(e){} if(nw) shareCode(); }catch(e){ toast(e.message); } }
   else { let solo=null; try{ solo=localStorage.getItem('mahalle_solo'); }catch(e){} render(); if(!solo) lobby(); }
 })();
 </script>

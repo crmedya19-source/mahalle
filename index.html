@@ -138,6 +138,7 @@ details.fold>.card,details.fold>div{padding-top:0}
 <main>
   <!-- MAHALLE -->
   <section class="view on" id="v-mahalle">
+    <button class="btn gold" id="playFriend" hidden onclick="lobby()">👥 Arkadaşınla oyna</button>
     <button class="mini" id="hero" data-go="dukkan"></button>
     <div id="map" aria-label="Mahalle haritası"></div>
     <div class="card dark" id="voteCard" style="display:none"></div>
@@ -1075,11 +1076,11 @@ function pubLog(t){ addLog(t); if(NET.on) NET.push(t); }
 NET.isHost=()=>NET.meta&&NET.meta.host===NET.uid;
 NET.ref=p=>NET.db.ref('mahalle/'+NET.code+(p?'/'+p:''));
 NET.init=async()=>{
-  try{ if(!window.FIREBASE_CONFIG||!window.firebase) return false;
+  try{ if(!window.FIREBASE_CONFIG){ NET.err='ayar dosyası yok'; return false; } if(!window.firebase){ NET.err='Firebase yüklenemedi (internet?)'; return false; }
     firebase.initializeApp(window.FIREBASE_CONFIG); NET.db=firebase.database();
     const cred=await firebase.auth().signInAnonymously(); NET.uid=cred.user.uid;
     NET.db.ref('.info/serverTimeOffset').on('value',s=>NET.off=s.val()||0);
-    NET.ok=true; return true; }catch(e){ console.warn('firebase',e); return false; }
+    NET.ok=true; return true; }catch(e){ console.warn('firebase',e); NET.err=(e&&(e.code||e.message))||'bilinmeyen hata'; return false; }
 };
 NET.push=t=>{ try{ NET.ref('log').push({ts:firebase.database.ServerValue.TIMESTAMP,uid:NET.uid,name:NET.name,x:t}); }catch(e){} };
 NET.me=()=>({name:NET.name,type:S.shops[0].type,lv:lvOf(S.shops[0]),slot:S.shops[0].slot,shopName:S.shops[0].name,seen:firebase.database.ServerValue.TIMESTAMP,sold:S.day?Object.values(S.day.sold).reduce((a,b)=>a+b,0):0,cust:S.day?S.day.cust:0,pop:S.pop});
@@ -1192,9 +1193,9 @@ setInterval(()=>{
   dayTick(); checkProjects(); S.last=Date.now(); render(); save();
 },1000);
 render();
-(async()=>{ const ok=await NET.init(); if(!ok){ if(ROOM){ toast('Sunucuya bağlanılamadı, tek kişilik oynuyorsun'); } return; }
+(async()=>{ const ok=await NET.init(); if(!ok){ const m=/admin-restricted|operation-not-allowed/.test(NET.err)?'Firebase\'de Anonymous giriş kapalı':NET.err; const b=$('sheetBox'); b.innerHTML=`<h2 id="shTitle">Çevrimiçi bağlantı kurulamadı</h2><small>Sebep: ${esc(m)}</small><small>Şimdilik tek başına oynayabilirsin.</small><button class="btn" onclick="location.reload()">Tekrar dene</button><button class="btn ghost" onclick="$('sheet').classList.remove('on')">Tek başına oyna</button>`; $('sheet').classList.add('on'); return; }
   if(ROOM&&S.room===ROOM){ NET.code=ROOM; NET.name=S.name; try{ const me=(await NET.ref('players/'+NET.uid).get()).val(); if(!me){ await NET.join(ROOM,S.name,S.shops[0].type,false); } NET.start(); $('viewSeg').hidden=true; S.v3=true; render(); let nw=null; try{ nw=localStorage.getItem('mahalle_new'); localStorage.removeItem('mahalle_new'); }catch(e){} if(nw) shareCode(); }catch(e){ toast(e.message); } }
-  else { let solo=null; try{ solo=localStorage.getItem('mahalle_solo'); }catch(e){} render(); if(!solo) lobby(); }
+  else { $('playFriend').hidden=false; let solo=null; try{ solo=localStorage.getItem('mahalle_solo'); }catch(e){} render(); if(!solo) lobby(); }
 })();
 </script>
 </body>
